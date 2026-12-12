@@ -1,5 +1,7 @@
 "use client";
 
+import { LakeaIcon } from "./Logo";
+
 const productions = [
   {
     code: "LKR-01",
@@ -48,7 +50,10 @@ export function ProductionShowcase() {
 
       <aside className="lg:col-span-4 flex flex-col justify-between rounded-2xl border border-[#8ECAD2]/25 bg-[#2C6B7C]/15 p-6 sm:p-8">
         <div>
-          <p className="eyebrow text-[#BFDDE1]/75">Lakea Records</p>
+          <div className="flex items-start justify-between gap-4">
+            <p className="eyebrow text-[#BFDDE1]/75">Lakea Records</p>
+            <LakeaIcon className="w-10 h-auto shrink-0 text-[#F5EFE6] opacity-90" />
+          </div>
           <p className="meta mt-6 text-[#8ECAD2]">CATALOGO IN APERTURA</p>
           <h3 className="mt-3 font-serif text-[34px] leading-[0.95] text-paper">
             Nuove uscite

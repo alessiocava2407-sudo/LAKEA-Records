@@ -1,9 +1,8 @@
-import Image from "next/image";
 import { Navbar } from "@/components/Navbar";
 import { ContactForm } from "@/components/ContactForm";
 import { ProductionShowcase } from "@/components/ProductionShowcase";
 import { Reveal, FadeIn } from "@/components/Reveal";
-import { LakeaIcon } from "@/components/Logo";
+import { LakeaIcon, LakeaLogo } from "@/components/Logo";
 
 const services = [
   {
@@ -96,7 +95,7 @@ export default function Home() {
 
               <FadeIn delay={0.2} className="mt-7 max-w-[560px]">
                 <p className="text-[17px] sm:text-[19px] leading-8 text-ink/72">
-                  Dalla prima ripresa alla pubblicazione, diamo forma a produzioni riconoscibili e pronte a incontrare il pubblico.
+                  Registriamo, produciamo e pubblichiamo dischi con un’identità precisa. Uno spazio a Catania per chi cerca cura sonora e visione.
                 </p>
               </FadeIn>
 
@@ -132,14 +131,7 @@ export default function Home() {
                 </div>
                 <div className="relative z-10" style={{ mixBlendMode: "multiply" }}>
                   <FadeIn delay={0.1} className="flex justify-center">
-                    <Image
-                      src="/lakea-logo.png"
-                      alt="LAKEA Records logo"
-                      width={1400}
-                      height={1400}
-                      priority
-                      className="w-full max-w-[560px] h-auto object-contain"
-                    />
+                    <LakeaLogo className="w-full max-w-[560px] h-auto text-[#161412]" animate />
                   </FadeIn>
                 </div>
                 <p className="mt-3 text-center font-serif text-[15px] text-ink/45">
@@ -172,8 +164,7 @@ export default function Home() {
               />
               <FadeIn delay={0.15} className="max-w-[600px]">
                 <p className="text-[17px] sm:text-[18px] leading-8 text-ink/72">
-                  A Catania, tra il mare e la pietra lavica, studio ed etichetta lavorano fianco a fianco.
-                  Diamo spazio a idee con una direzione precisa, dalla prima sessione fino alla release.
+                  A Catania, tra il mare e la pietra lavica, studio ed etichetta lavorano nello stesso spazio. Seguiamo pochi progetti alla volta, costruendo il suono attorno alla canzone fin dal primo ascolto.
                 </p>
               </FadeIn>
             </div>
@@ -190,11 +181,11 @@ export default function Home() {
                   </div>
                   <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[rgba(22,20,18,0.08)]">
                     <span className="text-ink/50">Approccio</span>
-                    <span className="text-ink/85">Artigianale, umano</span>
+                    <span className="text-ink/85">Su misura, diretto</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-ink/50">Percorso</span>
-                    <span className="text-sea font-medium">Dalla ripresa alla release</span>
+                    <span className="text-ink/50">Focus</span>
+                    <span className="text-sea font-medium">Produzione e release</span>
                   </div>
                 </div>
               </div>
@@ -203,9 +194,9 @@ export default function Home() {
 
           <div className="mt-14 sm:mt-16 grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
-              { title: "Ascolto prima di tutto", text: "Ogni scelta parte dalla canzone: performance, arrangiamento e suono si sviluppano insieme." },
-              { title: "Studio e label", text: "Un team vicino al progetto segue produzione, identità e pubblicazione in un percorso continuo." },
-              { title: "Radice mediterranea", text: "Catania è parte del nostro ascolto: luce netta, materia, spazio e un rapporto diretto con il suono." },
+              { title: "La canzone al centro", text: "Ogni scelta nasce dal brano: arrangiamento, ripresa e suono crescono nella stessa direzione." },
+              { title: "Studio e label insieme", text: "Chi registra e produce il disco è lo stesso team che ne cura identità, strategia e uscita." },
+              { title: "Radice mediterranea", text: "Catania non è solo uno sfondo: luce, materia e silenzio orientano il nostro modo di lavorare." },
             ].map((v, i) => (
               <FadeIn key={v.title} delay={i * 0.08}>
                 <div className="h-full rounded-[24px] bg-[#F8F3EB]/70 border border-[rgba(22,20,18,0.07)] p-7">
@@ -233,7 +224,7 @@ export default function Home() {
             </Reveal>
             <FadeIn delay={0.12} className="mt-6 max-w-xl">
               <p className="text-[16px] sm:text-[18px] leading-8 text-paper/65">
-                Tre direzioni sonore che possono prendere forma nel nostro studio.
+                Tre direzioni sonore nate tra le nostre stanze.
               </p>
             </FadeIn>
           </div>
@@ -250,20 +241,16 @@ export default function Home() {
               <SectionHeading
                 eyebrow="Lo studio"
                 title={
-                  <>
-                    <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
-                      <span className="block">Dallo studio</span>
-                    </Reveal>
-                    <Reveal as="h2" delay={0.06} className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
-                      <span className="block">alla <em className="text-sea">pubblicazione</em>.</span>
-                    </Reveal>
-                  </>
+                  <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
+                    <span className="block">Dove prende forma il</span>
+                    <span className="block"><em className="italic text-[#2C6B7C]">suono.</em></span>
+                  </Reveal>
                 }
               />
             </div>
             <FadeIn delay={0.15} className="lg:col-span-4 lg:col-start-9">
               <p className="text-[17px] leading-8 text-ink/68 max-w-sm">
-              Un percorso tecnico continuo: sessione, produzione e finitura si parlano fin dal primo ascolto.
+                Ripresa, mix, master e uscita dialogano tra loro fin dall’inizio, senza passaggi a vuoto.
               </p>
             </FadeIn>
           </div>
@@ -310,10 +297,10 @@ export default function Home() {
                 title={
                   <>
                     <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
-                      <span className="block">Dalla prima idea</span>
+                      <span className="block">Un percorso chiaro, senza</span>
                     </Reveal>
                     <Reveal as="h2" delay={0.06} className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
-                      <span className="block">alla <em className="text-sea">distribuzione</em>.</span>
+                      <span className="block"><em className="italic text-[#2C6B7C]">rumore.</em></span>
                     </Reveal>
                   </>
                 }
@@ -350,7 +337,7 @@ export default function Home() {
 
           <FadeIn className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-[24px] bg-[#F6F0E6]/70 border border-[rgba(22,20,18,0.07)] px-7 py-6">
             <p className="text-[15px] leading-7 text-ink/65 max-w-2xl">
-              Dal provino alla pubblicazione: portiamo la tua musica su Spotify, Apple Music e ovunque debba vivere.
+              Portiamo la tua musica sulle piattaforme con una strategia su misura, dal primo provino all’uscita ufficiale.
             </p>
             <a href="#contatti" className="inline-flex items-center gap-2 text-[14px] font-semibold text-sea hover:text-[#205C70] transition-colors whitespace-nowrap">
               Inizia da qui
@@ -413,12 +400,15 @@ export default function Home() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#161412] text-paper overflow-hidden">
+      <footer className="relative bg-[#161412] text-paper overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -bottom-16 w-[560px] opacity-[0.04]">
+          <LakeaIcon className="w-full h-auto text-paper opacity-100" />
+        </div>
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 pt-14 sm:pt-16 pb-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10 border-b border-[rgba(245,239,230,0.10)]">
             <div className="lg:col-span-4">
               <div className="flex items-center gap-3 mb-5">
-                <LakeaIcon className="w-12 h-auto text-paper opacity-100" />
+                <LakeaLogo className="w-32 h-32 text-paper opacity-100" />
               </div>
               <p className="text-[15px] leading-7 text-paper/60 max-w-xs">
                 Etichetta indipendente e studio di registrazione. Suono artigianale, radice mediterranea.
