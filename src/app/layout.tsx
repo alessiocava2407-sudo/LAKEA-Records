@@ -36,7 +36,9 @@ export const metadata: Metadata = {
     locale: "it_IT",
   },
   icons: {
-    icon: "/icon.svg",
+    icon: "/lakea-favicon.png",
+    shortcut: "/lakea-favicon.png",
+    apple: "/lakea-favicon.png",
   },
 };
 
@@ -48,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full bg-paper text-ink antialiased">
         <SmoothScroll />
-      <BackToTop />
+        <BackToTop />
         <div className="grain-overlay" aria-hidden="true" />
         {children}
       </body>

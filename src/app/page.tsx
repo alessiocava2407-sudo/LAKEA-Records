@@ -113,7 +113,7 @@ export default function Home() {
                   href="#studio"
                   className="inline-flex items-center gap-2 rounded-full border border-[rgba(22,20,18,0.16)] px-7 py-3.5 text-[15px] font-medium text-ink/80 hover:border-ink/35 hover:bg-white/40 transition-all duration-300"
                 >
-                  Ascolta lo studio
+                  Scopri lo studio
                 </a>
               </FadeIn>
 

@@ -7,19 +7,51 @@ type Mode = "studio" | "demo";
 export function ContactForm() {
   const [mode, setMode] = useState<Mode>("studio");
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const requestDemo = () => {
       setMode("demo");
       setSent(false);
+      setError("");
     };
     window.addEventListener("lakea:request-demo", requestDemo);
     return () => window.removeEventListener("lakea:request-demo", requestDemo);
   }, []);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(true);
+    setSubmitting(true);
+    setError("");
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, mode }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error ?? "Invio non riuscito.");
+      }
+
+      form.reset();
+      setSent(true);
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Invio non riuscito.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -40,7 +72,7 @@ export function ContactForm() {
         <button
           role="tab"
           aria-selected={mode === "studio"}
-          onClick={() => { setMode("studio"); setSent(false); }}
+          onClick={() => { setMode("studio"); setSent(false); setError(""); }}
           className={`px-5 sm:px-6 py-3.5 rounded-full text-[13px] font-medium border transition-all duration-300 whitespace-nowrap ${
             mode === "studio"
               ? "bg-[#F5EFE6] text-[#161412] border-[#F5EFE6] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
@@ -52,7 +84,7 @@ export function ContactForm() {
         <button
           role="tab"
           aria-selected={mode === "demo"}
-          onClick={() => { setMode("demo"); setSent(false); }}
+          onClick={() => { setMode("demo"); setSent(false); setError(""); }}
           className={`px-5 sm:px-6 py-3.5 rounded-full text-[13px] font-medium border transition-all duration-300 whitespace-nowrap ${
             mode === "demo"
               ? "bg-[#F5EFE6] text-[#161412] border-[#F5EFE6] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
@@ -67,7 +99,7 @@ export function ContactForm() {
         <div className="py-14 px-6 text-center rounded-[24px] bg-[#23201D] border border-[rgba(245,239,230,0.08)]">
           <p className="font-serif text-[32px] text-paper mb-3">Grazie per il messaggio.</p>
           <p className="text-[15px] leading-7 text-paper/60 max-w-sm mx-auto">
-            Il tuo messaggio è stato preparato con cura. Ti risponderemo personalmente.
+            Il tuo messaggio è stato inviato con cura. Ti risponderemo personalmente.
           </p>
           <button
             onClick={() => setSent(false)}
@@ -148,11 +180,21 @@ export function ContactForm() {
             <p className="text-[12px] leading-relaxed text-paper/40 max-w-xs">
               Ti rispondiamo personalmente, senza copie incolla e senza giri inutili.
             </p>
+            {error && (
+              <p className="text-[13px] leading-relaxed text-[#FFB7A6] sm:ml-auto" role="alert">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
-              className="self-start sm:self-auto inline-flex items-center gap-3 rounded-full bg-[#F5EFE6] px-7 py-3.5 text-[14px] font-semibold text-[#161412] transition-all duration-300 hover:bg-white hover:-translate-y-px shadow-[0_10px_24px_rgba(0,0,0,0.18)]"
+              disabled={submitting}
+              className="self-start sm:self-auto inline-flex items-center gap-3 rounded-full bg-[#F5EFE6] px-7 py-3.5 text-[14px] font-semibold text-[#161412] transition-all duration-300 hover:bg-white hover:-translate-y-px shadow-[0_10px_24px_rgba(0,0,0,0.18)] disabled:cursor-wait disabled:opacity-60"
             >
-              {mode === "studio" ? "Richiedi disponibilità" : "Invia demo"}
+              {submitting
+                ? "Invio in corso..."
+                : mode === "studio"
+                  ? "Richiedi disponibilità"
+                  : "Invia demo"}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
