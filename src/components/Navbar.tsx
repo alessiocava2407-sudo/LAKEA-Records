@@ -37,7 +37,7 @@ export function Navbar() {
       >
         <div className="grid h-[64px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
           <a href="#top" className="flex items-center text-ink" aria-label="LAKEA home">
-            <LakeaIcon className="w-11 h-auto text-[#161412] opacity-100" stroke="#161412" strokeWidth="2.2" />
+            <LakeaIcon className="w-11 h-auto text-[#161412] opacity-100" stroke="currentColor" strokeWidth="2.2" />
           </a>
 
           <div className="hidden md:flex items-center justify-center gap-8 text-ink/75">

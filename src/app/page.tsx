@@ -295,14 +295,10 @@ export default function Home() {
               <SectionHeading
                 eyebrow="Il metodo"
                 title={
-                  <>
-                    <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
-                      <span className="block">Un percorso chiaro, senza</span>
-                    </Reveal>
-                    <Reveal as="h2" delay={0.06} className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
-                      <span className="block"><em className="italic text-[#2C6B7C]">rumore.</em></span>
-                    </Reveal>
-                  </>
+                  <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
+                    <span className="block">Un percorso chiaro, senza</span>
+                    <span className="block"><em className="italic text-[#2C6B7C]">rumore.</em></span>
+                  </Reveal>
                 }
               />
             </div>
@@ -388,7 +384,7 @@ export default function Home() {
               </FadeIn>
 
               <FadeIn delay={0.3} className="mt-12 hidden lg:block">
-                <LakeaIcon className="w-28 h-auto text-paper opacity-100" />
+                <LakeaIcon className="w-28 h-auto text-paper opacity-100" stroke="currentColor" strokeWidth="2.2" />
               </FadeIn>
             </div>
 
@@ -401,10 +397,10 @@ export default function Home() {
 
       {/* FOOTER */}
       <footer className="relative bg-[#161412] text-paper overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -bottom-16 w-[560px] opacity-[0.04]">
-          <LakeaIcon className="w-full h-auto text-paper opacity-100" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -bottom-16 z-0 w-[560px]">
+          <LakeaIcon className="w-full h-auto text-paper opacity-[0.04]" stroke="currentColor" strokeWidth="2.2" />
         </div>
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 pt-14 sm:pt-16 pb-8">
+        <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 pt-14 sm:pt-16 pb-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10 border-b border-[rgba(245,239,230,0.10)]">
             <div className="lg:col-span-4">
               <div className="flex items-center gap-3 mb-5">
