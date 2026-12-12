@@ -23,7 +23,7 @@ export function ContactForm() {
   };
 
   return (
-    <div className="bg-[#1B1917] text-paper p-6 sm:p-8 lg:p-10 rounded-[32px] border border-[rgba(245,239,230,0.08)] shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
+    <div className="contact-form bg-[#1B1917] text-paper p-6 sm:p-8 lg:p-10 rounded-[32px] border border-[rgba(245,239,230,0.08)] shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
       <div className="mb-8">
         <p className="text-[12px] font-semibold tracking-[0.16em] uppercase text-paper/50 mb-3">Scrivici</p>
         <h3 className="font-serif text-[36px] sm:text-[42px] leading-[0.95] tracking-[-0.02em] text-paper">

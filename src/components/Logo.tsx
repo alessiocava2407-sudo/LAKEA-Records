@@ -144,7 +144,13 @@ export function LakeaMark({ className, animate = false }: MarkProps) {
  * Simplified icon mark: island + waves only (for navbar/favicon).
  * Same coordinate system as the full mark, cropped via viewBox.
  */
-export function LakeaIcon({ className }: { className?: string }) {
+type LakeaIconProps = {
+  className?: string;
+  stroke?: string;
+  strokeWidth?: number | string;
+};
+
+export function LakeaIcon({ className, stroke = "currentColor", strokeWidth = "2.2" }: LakeaIconProps) {
   return (
     <svg
       viewBox="350 700 2300 1500"
@@ -153,8 +159,9 @@ export function LakeaIcon({ className }: { className?: string }) {
       aria-label="LAKEA"
       role="img"
       fill="currentColor"
-      stroke="currentColor"
-      strokeWidth="2.2" vectorEffect="non-scaling-stroke"
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      vectorEffect="non-scaling-stroke"
       strokeLinejoin="round"
       strokeLinecap="round"
       paintOrder="stroke fill"

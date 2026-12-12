@@ -16,7 +16,7 @@ const services = [
     num: "02",
     title: "Mix",
     desc: "Costruiamo profondità e movimento, tenendo insieme ogni elemento senza perdere l’intenzione della traccia.",
-    note: "Analogico e digitale",
+    note: "Equilibrio e dinamica",
   },
   {
     num: "03",
@@ -193,8 +193,8 @@ export default function Home() {
                     <span className="text-ink/85">Artigianale, umano</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-ink/50">Promessa</span>
-                    <span className="text-sea font-medium">Nessun intermediario</span>
+                    <span className="text-ink/50">Percorso</span>
+                    <span className="text-sea font-medium">Dalla ripresa alla release</span>
                   </div>
                 </div>
               </div>
@@ -229,7 +229,7 @@ export default function Home() {
             <p className="eyebrow mb-5 text-paper/55">Il suono / Produzioni</p>
             <Reveal as="h2" className="serif-title text-[clamp(2.8rem,6vw,5.2rem)] text-paper">
               <span className="block">Il suono prima di</span>
-              <span className="block"><em className="italic text-[#2C6B7C]">tutto.</em></span>
+              <span className="block"><em className="italic text-[#4FA3B8]">tutto.</em></span>
             </Reveal>
             <FadeIn delay={0.12} className="mt-6 max-w-xl">
               <p className="text-[16px] sm:text-[18px] leading-8 text-paper/65">
@@ -287,13 +287,13 @@ export default function Home() {
 
       <section className="overflow-hidden border-y border-[rgba(22,20,18,0.10)] bg-[#F5EFE6] py-4" aria-label="Competenze dello studio">
         <p className="sr-only">
-          Recording · Vocal Production · Analog &amp; Digital Mixing · Mastering · Creative Direction · Distribution
+          Registrazione · Produzione vocale · Mix &amp; Master · Direzione artistica · Distribuzione
         </p>
         <div className="studio-marquee" aria-hidden="true">
           {[0, 1].map((item) => (
             <div className="studio-marquee__track" key={item}>
-              <span>Recording</span><span>Vocal Production</span><span>Analog &amp; Digital Mixing</span>
-              <span>Mastering</span><span>Creative Direction</span><span>Distribution</span>
+              <span>Registrazione</span><span>Produzione vocale</span><span>Mix &amp; Master</span>
+              <span>Direzione artistica</span><span>Distribuzione</span>
             </div>
           ))}
         </div>

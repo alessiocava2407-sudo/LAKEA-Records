@@ -116,6 +116,16 @@ em { font-style: normal; }
 .field-input::placeholder { color: rgba(245, 239, 230, 0.35); }
 .field-input:focus { outline: none; border-bottom-color: var(--sea-light); }
 
+.contact-form input:-webkit-autofill,
+.contact-form textarea:-webkit-autofill,
+.contact-form input:-webkit-autofill:hover,
+.contact-form textarea:-webkit-autofill:hover,
+.contact-form input:-webkit-autofill:focus,
+.contact-form textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #161412 inset;
+  -webkit-text-fill-color: #F5EFE6;
+}
+
 .warm-glow {
   position: absolute;
   border-radius: 9999px;
