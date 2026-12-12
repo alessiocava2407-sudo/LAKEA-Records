@@ -6,52 +6,41 @@ type Mode = "studio" | "demo";
 
 export function ContactForm() {
   const [mode, setMode] = useState<Mode>("studio");
-  const [sent, setSent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [mailtoUrl, setMailtoUrl] = useState("");
 
   useEffect(() => {
     const requestDemo = () => {
       setMode("demo");
-      setSent(false);
-      setError("");
+      setMailtoUrl("");
     };
     window.addEventListener("lakea:request-demo", requestDemo);
     return () => window.removeEventListener("lakea:request-demo", requestDemo);
   }, []);
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitting(true);
-    setError("");
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const payload = Object.fromEntries(formData.entries());
+    const value = (name: string) => String(formData.get(name) ?? "").trim();
+    const name = value("name");
+    const subject =
+      mode === "studio"
+        ? `Richiesta sessione — ${name}`
+        : `Invio demo — ${name}`;
+    const details = [
+      `Tipo di richiesta: ${mode === "studio" ? "Prenotazione studio" : "Demo"}`,
+      `Nome: ${name}`,
+      `Email: ${value("email")}`,
+      ...(mode === "studio"
+        ? [`Servizio: ${value("service")}`, `Periodo: ${value("period")}`]
+        : [`Link demo: ${value("demo")}`, `Genere / riferimenti: ${value("genre")}`]),
+      `Messaggio: ${value("message")}`,
+    ].join("\n");
+    const url = `mailto:info.lakearecords@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(details)}`;
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, mode }),
-      });
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error ?? "Invio non riuscito.");
-      }
-
-      form.reset();
-      setSent(true);
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Invio non riuscito.",
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    setMailtoUrl(url);
+    window.location.href = url;
   };
 
   return (
@@ -72,7 +61,7 @@ export function ContactForm() {
         <button
           role="tab"
           aria-selected={mode === "studio"}
-          onClick={() => { setMode("studio"); setSent(false); setError(""); }}
+          onClick={() => { setMode("studio"); setMailtoUrl(""); }}
           className={`px-5 sm:px-6 py-3.5 rounded-full text-[13px] font-medium border transition-all duration-300 whitespace-nowrap ${
             mode === "studio"
               ? "bg-[#F5EFE6] text-[#161412] border-[#F5EFE6] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
@@ -84,7 +73,7 @@ export function ContactForm() {
         <button
           role="tab"
           aria-selected={mode === "demo"}
-          onClick={() => { setMode("demo"); setSent(false); setError(""); }}
+          onClick={() => { setMode("demo"); setMailtoUrl(""); }}
           className={`px-5 sm:px-6 py-3.5 rounded-full text-[13px] font-medium border transition-all duration-300 whitespace-nowrap ${
             mode === "demo"
               ? "bg-[#F5EFE6] text-[#161412] border-[#F5EFE6] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
@@ -95,21 +84,7 @@ export function ContactForm() {
         </button>
       </div>
 
-      {sent ? (
-        <div className="py-14 px-6 text-center rounded-[24px] bg-[#23201D] border border-[rgba(245,239,230,0.08)]">
-          <p className="font-serif text-[32px] text-paper mb-3">Grazie per il messaggio.</p>
-          <p className="text-[15px] leading-7 text-paper/60 max-w-sm mx-auto">
-            Il tuo messaggio è stato inviato con cura. Ti risponderemo personalmente.
-          </p>
-          <button
-            onClick={() => setSent(false)}
-            className="mt-8 inline-flex items-center rounded-full border border-[rgba(245,239,230,0.2)] px-5 py-2.5 text-[13px] font-medium text-paper/80 hover:border-sea-light hover:text-sea-light transition-colors"
-          >
-            Scrivi un altro messaggio
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={onSubmit} className="space-y-6">
+      <form onSubmit={onSubmit} className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <label className="block">
               <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">
@@ -178,30 +153,31 @@ export function ContactForm() {
 
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 pt-4">
             <p className="text-[12px] leading-relaxed text-paper/40 max-w-xs">
-              Ti rispondiamo personalmente, senza copie incolla e senza giri inutili.
+              Si aprirà il tuo programma email: controlla il messaggio e premi Invia.
             </p>
-            {error && (
-              <p className="text-[13px] leading-relaxed text-[#FFB7A6] sm:ml-auto" role="alert">
-                {error}
-              </p>
-            )}
             <button
               type="submit"
-              disabled={submitting}
-              className="self-start sm:self-auto inline-flex items-center gap-3 rounded-full bg-[#F5EFE6] px-7 py-3.5 text-[14px] font-semibold text-[#161412] transition-all duration-300 hover:bg-white hover:-translate-y-px shadow-[0_10px_24px_rgba(0,0,0,0.18)] disabled:cursor-wait disabled:opacity-60"
+              className="self-start sm:self-auto inline-flex items-center gap-3 rounded-full bg-[#F5EFE6] px-7 py-3.5 text-[14px] font-semibold text-[#161412] transition-all duration-300 hover:bg-white hover:-translate-y-px shadow-[0_10px_24px_rgba(0,0,0,0.18)]"
             >
-              {submitting
-                ? "Invio in corso..."
-                : mode === "studio"
-                  ? "Richiedi disponibilità"
-                  : "Invia demo"}
+              Apri email
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>
           </div>
-        </form>
-      )}
+          {mailtoUrl && (
+            <p className="text-[13px] leading-relaxed text-paper/65" role="status">
+              Se non si è aperto il programma email,{" "}
+              <a
+                href={mailtoUrl}
+                className="text-paper underline underline-offset-4 hover:text-sea-light"
+              >
+                clicca qui per aprire il messaggio
+              </a>
+              .
+            </p>
+          )}
+      </form>
     </div>
   );
 }
