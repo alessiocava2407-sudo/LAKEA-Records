@@ -1,104 +1,108 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import { useEffect, useId, useRef } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import { useReducedMotion } from "motion/react";
 import { LakeaIcon } from "./Logo";
 
-const identityMatrix = "matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)";
+type BadgeStyle = CSSProperties & {
+  "--rx": string;
+  "--ry": string;
+  "--glare-x": string;
+  "--glare-y": string;
+  "--glare-angle": string;
+  "--glare-opacity": string;
+};
+
+type PointerValues = {
+  rotateX: number;
+  rotateY: number;
+  glareX: number;
+  glareY: number;
+  glareAngle: number;
+};
 
 export function LakeaBadge() {
   const id = useId().replace(/:/g, "");
-  const maskId = `lakea-badge-mask-${id}`;
-  const filterId = `lakea-badge-filter-${id}`;
-  const sheenId = `lakea-badge-sheen-${id}`;
   const baseId = `lakea-badge-base-${id}`;
-  const [matrix, setMatrix] = useState(identityMatrix);
-  const [firstOverlayPosition, setFirstOverlayPosition] = useState(0);
-  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const overlayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const badgeRef = useRef<HTMLAnchorElement | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const pointerRef = useRef<PointerValues | null>(null);
   const reduceMotion = useReducedMotion();
+
+  const badgeStyle: BadgeStyle = {
+    "--rx": "0deg",
+    "--ry": "0deg",
+    "--glare-x": "50%",
+    "--glare-y": "50%",
+    "--glare-angle": "0deg",
+    "--glare-opacity": "0",
+    transform: "perspective(700px) rotateX(var(--rx)) rotateY(var(--ry))",
+    transformStyle: "preserve-3d",
+    transition: "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)",
+  };
 
   useEffect(
     () => () => {
-      if (resetTimer.current !== null) clearTimeout(resetTimer.current);
-      if (overlayTimer.current !== null) clearTimeout(overlayTimer.current);
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     },
     [],
   );
 
-  const onPointerMove = (event: PointerEvent<HTMLAnchorElement>) => {
+  const onMouseMove = (event: MouseEvent<HTMLAnchorElement>) => {
     if (reduceMotion) return;
 
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width) * 2 - 1));
     const y = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height) * 2 - 1));
-    const rotateX = (-y * 6 * Math.PI) / 180;
-    const rotateY = (x * 8 * Math.PI) / 180;
-    const cosX = Math.cos(rotateX);
-    const sinX = Math.sin(rotateX);
-    const cosY = Math.cos(rotateY);
-    const sinY = Math.sin(rotateY);
-    const values = [
-      cosY,
-      sinX * sinY,
-      -cosX * sinY,
-      0,
-      0,
-      cosX,
-      sinX,
-      0,
-      sinY,
-      -sinX * cosY,
-      cosX * cosY,
-      0,
-      x * 1.5,
-      y * 1.5,
-      0,
-      1,
-    ];
+    const element = event.currentTarget;
+    element.style.transition = "transform 50ms linear";
+    pointerRef.current = {
+      rotateX: -y * 6,
+      rotateY: x * 8,
+      glareX: ((event.clientX - bounds.left) / bounds.width) * 100,
+      glareY: ((event.clientY - bounds.top) / bounds.height) * 100,
+      glareAngle: (Math.atan2(y, x) * 180) / Math.PI + 90,
+    };
 
-    if (resetTimer.current !== null) {
-      clearTimeout(resetTimer.current);
-      resetTimer.current = null;
-    }
+    if (frameRef.current !== null) return;
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = null;
+      const pointer = pointerRef.current;
+      if (pointer === null) return;
 
-    setMatrix(`matrix3d(${values.map((value) => value.toFixed(5)).join(",")})`);
-
-    if (overlayTimer.current !== null) clearTimeout(overlayTimer.current);
-    overlayTimer.current = setTimeout(() => {
-      setFirstOverlayPosition((x + 1) * 50);
-      overlayTimer.current = null;
-    }, 16);
+      element.style.setProperty("--rx", `${pointer.rotateX}deg`);
+      element.style.setProperty("--ry", `${pointer.rotateY}deg`);
+      element.style.setProperty("--glare-x", `${pointer.glareX}%`);
+      element.style.setProperty("--glare-y", `${pointer.glareY}%`);
+      element.style.setProperty("--glare-angle", `${pointer.glareAngle}deg`);
+      element.style.setProperty("--glare-opacity", "0.35");
+    });
   };
 
-  const onPointerLeave = () => {
-    if (overlayTimer.current !== null) {
-      clearTimeout(overlayTimer.current);
-      overlayTimer.current = null;
+  const onMouseLeave = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
     }
-    if (resetTimer.current !== null) clearTimeout(resetTimer.current);
 
-    resetTimer.current = setTimeout(() => {
-      setMatrix(identityMatrix);
-      setFirstOverlayPosition(0);
-      resetTimer.current = null;
-    }, 180);
+    pointerRef.current = null;
+    event.currentTarget.style.transition = "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)";
+    event.currentTarget.style.setProperty("--rx", "0deg");
+    event.currentTarget.style.setProperty("--ry", "0deg");
+    event.currentTarget.style.setProperty("--glare-opacity", "0");
   };
 
   return (
     <a
+      ref={badgeRef}
       href="#contatti"
       aria-label="Invia una demo a LAKEA Records"
       onClick={() => window.dispatchEvent(new Event("lakea:request-demo"))}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
       className="group relative block w-[255px] touch-pan-y sm:w-[285px]"
-      style={{
-        transform: `perspective(700px) ${matrix}`,
-        transformStyle: "preserve-3d",
-        transition: "transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-      }}
+      style={badgeStyle}
     >
       <svg
         viewBox="0 0 285 100"
@@ -111,36 +115,6 @@ export function LakeaBadge() {
             <stop offset="0%" stopColor="#2B2926" />
             <stop offset="100%" stopColor="#1F1E1B" />
           </linearGradient>
-          <linearGradient id={sheenId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4FA3B8" stopOpacity="0.52" />
-            <stop offset="34%" stopColor="#F5EFE6" stopOpacity="0.3" />
-            <stop offset="66%" stopColor="#E6D5B8" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#4FA3B8" stopOpacity="0.46" />
-          </linearGradient>
-          <radialGradient
-            id={`${sheenId}-radial`}
-            cx={`${firstOverlayPosition}%`}
-            cy="45%"
-            r="68%"
-          >
-            <stop offset="0%" stopColor="#F5EFE6" stopOpacity="0.72" />
-            <stop offset="28%" stopColor="#4FA3B8" stopOpacity="0.52" />
-            <stop offset="62%" stopColor="#E6D5B8" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#4FA3B8" stopOpacity="0" />
-          </radialGradient>
-          <filter
-            id={filterId}
-            x="-25%"
-            y="-35%"
-            width="150%"
-            height="170%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feGaussianBlur stdDeviation="8" />
-          </filter>
-          <mask id={maskId}>
-            <rect width="285" height="100" rx="14" fill="white" />
-          </mask>
         </defs>
 
         <rect
@@ -152,21 +126,6 @@ export function LakeaBadge() {
           fill={`url(#${baseId})`}
           stroke="rgba(245, 239, 230, 0.28)"
         />
-        <g
-          mask={`url(#${maskId})`}
-          opacity="0.25"
-          style={{ mixBlendMode: "screen" }}
-        >
-          <rect width="285" height="100" fill={`url(#${sheenId})`} opacity="0.4" />
-          <ellipse
-            cx={firstOverlayPosition * 2.85}
-            cy="48"
-            rx="100"
-            ry="44"
-            fill={`url(#${sheenId}-radial)`}
-            filter={`url(#${filterId})`}
-          />
-        </g>
         <rect
           x="3"
           y="3"
@@ -205,6 +164,15 @@ export function LakeaBadge() {
           Ascoltiamo nuove demo <tspan fill="#8ECAD2">→</tspan>
         </text>
       </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] rounded-[14px] mix-blend-screen"
+        style={{
+          opacity: "var(--glare-opacity)",
+          backgroundImage:
+            "radial-gradient(circle at var(--glare-x) var(--glare-y), rgba(245, 239, 230, 0.9) 0%, rgba(79, 163, 184, 0.62) 20%, rgba(230, 213, 184, 0.34) 42%, transparent 70%), linear-gradient(var(--glare-angle), rgba(79, 163, 184, 0.32), rgba(245, 239, 230, 0.06) 34%, rgba(230, 213, 184, 0.24) 62%, transparent 88%)",
+        }}
+      />
       <LakeaIcon
         className="pointer-events-none absolute left-[18px] top-1/2 z-10 w-[48px] -translate-y-1/2 text-[#F5EFE6] opacity-100"
         stroke="currentColor"
