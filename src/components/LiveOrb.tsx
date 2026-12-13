@@ -11,6 +11,11 @@ type LiveOrbProps = {
   seed?: number;
 };
 
+type Gaze = {
+  yaw: number;
+  pitch: number;
+};
+
 export function LiveOrb({
   color,
   eyeColor = "#F5EFE6",
@@ -18,19 +23,27 @@ export function LiveOrb({
   size = 78,
   seed = 1,
 }: LiveOrbProps) {
-  const orbRef = useRef<HTMLDivElement>(null);
-  const eyesRef = useRef<HTMLDivElement>(null);
-  const targetRef = useRef({ x: 18, y: -14 });
-  const currentRef = useRef({ x: 18, y: -14 });
-  const trackingRef = useRef(false);
+  const eyesRigRef = useRef<HTMLDivElement>(null);
+  const eyeRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const targetRef = useRef<Gaze>({ yaw: 0, pitch: 0 });
+  const currentRef = useRef<Gaze>({ yaw: 0, pitch: 0 });
   const idleTimerRef = useRef<number | null>(null);
-  const trackingExitTimerRef = useRef<number | null>(null);
+  const stationaryTimerRef = useRef<number | null>(null);
   const blinkControls = useAnimationControls();
   const reduceMotion = useReducedMotion();
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
-    const coarsePointer = window.matchMedia("(pointer: coarse)");
+    let randomState = (seed * 92821) % 2147483647;
+    const seededRandom = () => {
+      randomState = (randomState * 16807) % 2147483647;
+      return (randomState - 1) / 2147483646;
+    };
+
+    targetRef.current = {
+      yaw: seed % 2 === 0 ? 34 : -38,
+      pitch: seed % 2 === 0 ? -24 : 28,
+    };
 
     const clearIdleTimer = () => {
       if (idleTimerRef.current !== null) {
@@ -39,203 +52,180 @@ export function LiveOrb({
       }
     };
 
-    const clearTrackingExitTimer = () => {
-      if (trackingExitTimerRef.current !== null) {
-        window.clearTimeout(trackingExitTimerRef.current);
-        trackingExitTimerRef.current = null;
-      }
-    };
-
-    let idleRandomState = seed * 92821;
-    const seededRandom = () => {
-      idleRandomState = (idleRandomState * 16807) % 2147483647;
-      return (idleRandomState - 1) / 2147483646;
-    };
-
-    const startIdleLook = () => {
+    const scheduleIdleLook = () => {
       clearIdleTimer();
+      idleTimerRef.current = window.setTimeout(() => {
+        const directions: Gaze[] = [
+          { yaw: -52, pitch: -32 },
+          { yaw: 42, pitch: -39 },
+          { yaw: 56, pitch: 12 },
+          { yaw: -41, pitch: 30 },
+          { yaw: 18, pitch: 44 },
+          { yaw: -58, pitch: 5 },
+          { yaw: 35, pitch: -12 },
+        ];
+        targetRef.current =
+          directions[Math.floor(seededRandom() * directions.length)];
+        scheduleIdleLook();
+      }, 800 + seededRandom() * 1300);
+    };
 
-      const scheduleIdleLook = () => {
-        const delay = 1400 + seededRandom() * 2400 + (seed * 110);
-        idleTimerRef.current = window.setTimeout(() => {
-          const directions = [
-            { x: -22, y: -12 },
-            { x: 18, y: -18 },
-            { x: 24, y: 5 },
-            { x: -18, y: 14 },
-            { x: 8, y: 21 },
-            { x: -24, y: 3 },
-            { x: 16, y: -6 },
-          ];
-          const shouldPause = seededRandom() < 0.22;
+    const enterIdle = () => {
+      if (stationaryTimerRef.current !== null) {
+        window.clearTimeout(stationaryTimerRef.current);
+        stationaryTimerRef.current = null;
+      }
 
-          if (!shouldPause) {
-            targetRef.current =
-              directions[Math.floor(seededRandom() * directions.length)];
-          }
-
-          scheduleIdleLook();
-        }, Math.min(delay, 3800));
+      targetRef.current = {
+        yaw: seed % 2 === 0 ? 34 : -38,
+        pitch: seed % 2 === 0 ? -24 : 28,
       };
-
       scheduleIdleLook();
     };
 
-    const enterIdleLook = () => {
-      clearTrackingExitTimer();
-      trackingRef.current = false;
-      startIdleLook();
-
-      if (!idleTimerRef.current) {
-        targetRef.current = { x: -18 - seed * 2, y: 10 + seed };
-      }
-    };
-
     const handleMouseMove = (event: MouseEvent) => {
-      if (coarsePointer.matches || !orbRef.current) {
-        return;
+      const orb = eyesRigRef.current?.parentElement;
+      if (!orb) return;
+
+      const rect = orb.getBoundingClientRect();
+      const deltaX = event.clientX - (rect.left + rect.width / 2);
+      const deltaY = event.clientY - (rect.top + rect.height / 2);
+      const viewportHalfWidth = Math.max(window.innerWidth / 2, 1);
+      const viewportHalfHeight = Math.max(window.innerHeight / 2, 1);
+
+      targetRef.current = {
+        yaw: Math.max(-58, Math.min(58, (deltaX / viewportHalfWidth) * 58)),
+        pitch: Math.max(-48, Math.min(48, (-deltaY / viewportHalfHeight) * 48)),
+      };
+
+      clearIdleTimer();
+      if (stationaryTimerRef.current !== null) {
+        window.clearTimeout(stationaryTimerRef.current);
       }
-
-      const rect = orbRef.current.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const distance = Math.hypot(
-        event.clientX - centerX,
-        event.clientY - centerY,
-      );
-
-      clearTrackingExitTimer();
-
-      if (distance <= 420) {
-        trackingRef.current = true;
-        clearIdleTimer();
-
-        const deltaX = event.clientX - centerX;
-        const deltaY = event.clientY - centerY;
-        targetRef.current = {
-          x: Math.max(-24, Math.min(24, (deltaX / (size / 2)) * 24)),
-          y: Math.max(-24, Math.min(24, (deltaY / (size / 2)) * 24)),
-        };
-        return;
-      }
-
-      if (trackingRef.current && trackingExitTimerRef.current === null) {
-        trackingExitTimerRef.current = window.setTimeout(() => {
-          enterIdleLook();
-        }, 900);
-      }
+      stationaryTimerRef.current = window.setTimeout(enterIdle, 2200);
     };
 
-    const handleMouseOut = (event: MouseEvent) => {
-      if (!event.relatedTarget) {
-        enterIdleLook();
-      }
-    };
-
-    const handleTouchChange = () => {
-      if (coarsePointer.matches) {
-        enterIdleLook();
-      }
+    const handleDocumentLeave = () => {
+      enterIdle();
     };
 
     let frame = 0;
     const renderEyes = () => {
-      const next = currentRef.current;
+      const current = currentRef.current;
       const target = targetRef.current;
-      next.x += (target.x - next.x) * 0.12;
-      next.y += (target.y - next.y) * 0.12;
+      current.yaw += (target.yaw - current.yaw) * 0.26;
+      current.pitch += (target.pitch - current.pitch) * 0.26;
 
-      if (eyesRef.current) {
-        eyesRef.current.style.transform =
-          `translate3d(-50%, -50%, 0) translate3d(${next.x}px, ${next.y}px, 0)`;
+      const tilt = Math.max(
+        -20,
+        Math.min(20, (current.yaw / 58 + current.pitch / 48) * 10),
+      );
+
+      if (eyesRigRef.current) {
+        eyesRigRef.current.style.transform =
+          `rotateY(${current.yaw}deg) rotateX(${current.pitch}deg) translateZ(${size / 2}px)`;
       }
+
+      eyeRefs.current.forEach((eye, index) => {
+        if (eye) {
+          eye.style.transform =
+            `rotateY(${index === 0 ? -11 : 11}deg) rotateZ(${tilt}deg)`;
+        }
+      });
 
       frame = window.requestAnimationFrame(renderEyes);
     };
 
-    startIdleLook();
+    scheduleIdleLook();
     frame = window.requestAnimationFrame(renderEyes);
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mouseout", handleMouseOut);
-    coarsePointer.addEventListener("change", handleTouchChange);
+    document.addEventListener("mouseleave", handleDocumentLeave);
 
     let blinkTimer: number | null = null;
     let blinkMounted = true;
-
     const scheduleBlink = () => {
       if (!blinkMounted) return;
-      const delay =
-        (3000 + seededRandom() * 3500) +
-        (seed - 1) * 180;
       blinkTimer = window.setTimeout(() => {
         if (!reduceMotion) {
           void blinkControls.start({
             scaleY: [1, 0.08, 1],
             transition: {
-              duration: 0.13,
+              duration: 0.11,
               times: [0, 0.5, 1],
               ease: "easeInOut",
             },
           });
         }
         scheduleBlink();
-      }, delay);
+      }, 3000 + seededRandom() * 3500);
     };
 
-    blinkTimer = window.setTimeout(scheduleBlink, (seed * 180) + 300);
+    blinkTimer = window.setTimeout(scheduleBlink, seed * 180 + 300);
 
     return () => {
       blinkMounted = false;
       if (blinkTimer !== null) window.clearTimeout(blinkTimer);
       clearIdleTimer();
-      clearTrackingExitTimer();
+      if (stationaryTimerRef.current !== null) {
+        window.clearTimeout(stationaryTimerRef.current);
+      }
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseout", handleMouseOut);
-      coarsePointer.removeEventListener("change", handleTouchChange);
+      document.removeEventListener("mouseleave", handleDocumentLeave);
       window.cancelAnimationFrame(frame);
     };
   }, [blinkControls, reduceMotion, seed, size]);
 
   return (
     <div
-      ref={orbRef}
       aria-hidden="true"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative shrink-0 rounded-full overflow-hidden select-none"
+      className="group relative shrink-0 rounded-full overflow-hidden select-none"
       style={{
         width: size,
         height: size,
         backgroundColor: color,
+        perspective: "170px",
+        perspectiveOrigin: "center",
       }}
     >
-      <motion.div
-        className="absolute left-1/2 top-1/2 origin-center"
-        animate={{ scaleY: hovered && !reduceMotion ? 1.14 : 1 }}
-        transition={{ duration: 0.16, ease: "easeOut" }}
+      <div
+        ref={eyesRigRef}
+        className="absolute inset-0"
+        style={{
+          width: size,
+          height: size,
+          transformStyle: "preserve-3d",
+          willChange: "transform",
+        }}
       >
-        <motion.div
-          ref={eyesRef}
-          className="absolute flex items-center gap-[10px]"
-          animate={reduceMotion ? { scaleY: 1 } : undefined}
-          style={{
-            left: "50%",
-            top: "50%",
-            transform:
-              "translate3d(-50%, -50%, 0) translate3d(18px, -14px, 0)",
-            willChange: "transform",
-          }}
-        >
+        <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-[10px]">
           {[0, 1].map((eye) => (
-            <motion.div
+            <div
               key={eye}
-              className="w-[5px] h-[15px] rounded-full shrink-0"
-              animate={reduceMotion ? { scaleY: 1 } : blinkControls}
-              style={{ backgroundColor: hovered ? hoverEyeColor : eyeColor }}
-            />
+              className="h-[15px] w-[5px] shrink-0 rounded-full transition-transform duration-150 group-hover:scale-y-[1.14]"
+            >
+              <div
+                ref={(element) => {
+                  eyeRefs.current[eye] = element;
+                }}
+                className="h-full w-full rounded-full"
+                style={{
+                  transformStyle: "preserve-3d",
+                  backgroundColor: hovered ? hoverEyeColor : eyeColor,
+                  willChange: "transform",
+                }}
+              >
+                <motion.div
+                  className="h-full w-full rounded-full"
+                  animate={reduceMotion ? { scaleY: 1 } : blinkControls}
+                  style={{ backgroundColor: hovered ? hoverEyeColor : eyeColor }}
+                />
+              </div>
+            </div>
           ))}
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </div>
   );
 }
