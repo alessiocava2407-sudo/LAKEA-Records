@@ -17,7 +17,6 @@ const founders = [
     name: "Alessio Cavallaro",
     color: "#2C6B7C",
     eyeColor: "#F5EFE6",
-    hoverEyeColor: "#FFFFFF",
     seed: 1,
     instagram: "https://www.instagram.com/prodd.ale",
     handle: "@prodd.ale",
@@ -27,7 +26,6 @@ const founders = [
     name: "Giuseppe Fragalà",
     color: "#161412",
     eyeColor: "#F5EFE6",
-    hoverEyeColor: "#FFFFFF",
     seed: 2,
   },
   {
@@ -35,7 +33,6 @@ const founders = [
     name: "Daniele Privitera",
     color: "#4FA3B8",
     eyeColor: "#161412",
-    hoverEyeColor: "#F5EFE6",
     seed: 3,
     instagram: "https://www.instagram.com/iosonoledian/",
     handle: "@iosonoledian",
@@ -45,7 +42,6 @@ const founders = [
     name: "Filippo Caruso",
     color: "#B5654B",
     eyeColor: "#F5EFE6",
-    hoverEyeColor: "#FFFFFF",
     seed: 4,
     instagram: "https://www.instagram.com/chiamamifilo/",
     handle: "@chiamamifilo",
@@ -331,7 +327,6 @@ export default function Home() {
                     <LiveOrb
                       color={founder.color}
                       eyeColor={founder.eyeColor}
-                      hoverEyeColor={founder.hoverEyeColor}
                       size={78}
                       seed={founder.seed}
                     />

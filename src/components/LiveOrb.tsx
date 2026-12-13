@@ -1,12 +1,11 @@
 "use client";
 
 import { motion, useAnimationControls, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type LiveOrbProps = {
   color: string;
   eyeColor?: string;
-  hoverEyeColor?: string;
   size?: number;
   seed?: number;
 };
@@ -19,7 +18,6 @@ type Gaze = {
 export function LiveOrb({
   color,
   eyeColor = "#F5EFE6",
-  hoverEyeColor = "#FFFFFF",
   size = 78,
   seed = 1,
 }: LiveOrbProps) {
@@ -31,7 +29,6 @@ export function LiveOrb({
   const stationaryTimerRef = useRef<number | null>(null);
   const blinkControls = useAnimationControls();
   const reduceMotion = useReducedMotion();
-  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     let randomState = (seed * 92821) % 2147483647;
@@ -178,9 +175,7 @@ export function LiveOrb({
   return (
     <div
       aria-hidden="true"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="group relative shrink-0 rounded-full overflow-hidden select-none"
+      className="relative shrink-0 rounded-full overflow-hidden select-none"
       style={{
         width: size,
         height: size,
@@ -203,7 +198,7 @@ export function LiveOrb({
           {[0, 1].map((eye) => (
             <div
               key={eye}
-              className="h-[15px] w-[5px] shrink-0 rounded-full transition-transform duration-150 group-hover:scale-y-[1.14]"
+              className="h-[15px] w-[5px] shrink-0 rounded-full"
             >
               <div
                 ref={(element) => {
@@ -212,14 +207,14 @@ export function LiveOrb({
                 className="h-full w-full rounded-full"
                 style={{
                   transformStyle: "preserve-3d",
-                  backgroundColor: hovered ? hoverEyeColor : eyeColor,
+                  backgroundColor: eyeColor,
                   willChange: "transform",
                 }}
               >
                 <motion.div
                   className="h-full w-full rounded-full"
                   animate={reduceMotion ? { scaleY: 1 } : blinkControls}
-                  style={{ backgroundColor: hovered ? hoverEyeColor : eyeColor }}
+                  style={{ backgroundColor: eyeColor }}
                 />
               </div>
             </div>
