@@ -72,7 +72,8 @@ export function Footer() {
               <br />© 2026 LAKEA Records · Progetto artistico indipendente
             </p>
             <p className="mt-4 text-[12px] leading-5 text-paper/45">
-              Direzione artistica: Alessio Cavallaro (∆LE), Giuseppe Fragalà (seppia), Daniele Privitera (Ledian), Filippo Caruso (Filo).
+              Direzione artistica:
+              Alessio Cavallaro (∆LE), Giuseppe Fragalà (seppia), Daniele Privitera (Ledian), Filippo Caruso (Filo).
             </p>
           </div>
         </div>
