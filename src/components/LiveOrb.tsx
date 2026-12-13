@@ -67,7 +67,7 @@ export function LiveOrb({
         targetRef.current =
           directions[Math.floor(seededRandom() * directions.length)];
         scheduleIdleLook();
-      }, 800 + seededRandom() * 1300);
+      }, 1500 + seededRandom() * 1900);
     };
 
     const enterIdle = () => {
@@ -113,8 +113,8 @@ export function LiveOrb({
     const renderEyes = () => {
       const current = currentRef.current;
       const target = targetRef.current;
-      current.yaw += (target.yaw - current.yaw) * 0.26;
-      current.pitch += (target.pitch - current.pitch) * 0.26;
+      current.yaw += (target.yaw - current.yaw) * 0.14;
+      current.pitch += (target.pitch - current.pitch) * 0.14;
 
       const tilt = Math.max(
         -20,
