@@ -161,7 +161,7 @@ export function LakeaBadge() {
           fontFamily="var(--font-fraunces), Georgia, serif"
           fontSize="14.5"
         >
-          Ascoltiamo nuove demo <tspan fill="#8ECAD2">→</tspan>
+          Invia la tua demo <tspan fill="#8ECAD2">→</tspan>
         </text>
       </svg>
       <div
