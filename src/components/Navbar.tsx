@@ -40,7 +40,7 @@ export function Navbar() {
             <LakeaIsland className="w-11 h-auto text-[#161412] opacity-100" stroke="currentColor" strokeWidth="2.2" />
           </a>
 
-          <div className="hidden md:flex items-center justify-center gap-8 text-ink/75">
+          <div className="hidden md:flex lg:hidden items-center justify-center gap-8 text-ink/75">
             {links.map((l) => (
               <a
                 key={l.href}
