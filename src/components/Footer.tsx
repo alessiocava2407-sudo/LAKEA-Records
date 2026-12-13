@@ -19,7 +19,7 @@ export function Footer() {
         />
       </div>
       <div className="relative z-10 mx-auto max-w-[1400px] px-5 pb-8 pt-14 sm:px-8 sm:pt-16 lg:px-10">
-        <div className="grid grid-cols-1 gap-10 border-b border-[rgba(245,239,230,0.10)] pb-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        <div className="grid grid-cols-1 gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <div className="mb-5 flex items-center gap-3">
               <LakeaWordmark className="h-auto w-full max-w-[280px] text-[#F5EFE6]" />
