@@ -2,7 +2,7 @@ import { Navbar } from "@/components/Navbar";
 import { ContactForm } from "@/components/ContactForm";
 import { ProductionShowcase } from "@/components/ProductionShowcase";
 import { Reveal, FadeIn, MaskedLines } from "@/components/Reveal";
-import { LakeaIcon, LakeaLogo, LakeaWordmark } from "@/components/Logo";
+import { LakeaFullLogo, LakeaIsland, LakeaWordmark } from "@/components/Logo";
 import { ManifestoParallax } from "@/components/ManifestoParallax";
 import { StudioServices } from "@/components/StudioServices";
 import { MethodSteps } from "@/components/MethodSteps";
@@ -95,7 +95,7 @@ export default function Home() {
                 </div>
                 <div className="relative z-10" style={{ mixBlendMode: "multiply" }}>
                   <FadeIn delay={0.1} className="flex justify-center">
-                    <LakeaLogo className="w-full max-w-[560px] h-auto text-[#161412]" animate />
+                    <LakeaFullLogo className="w-full max-w-[560px] h-auto text-[#161412]" animate />
                   </FadeIn>
                 </div>
                 <p className="mt-3 text-center font-serif text-[15px] text-ink/45">
@@ -315,7 +315,7 @@ export default function Home() {
               </FadeIn>
 
               <FadeIn delay={0.3} className="mt-12 hidden lg:block">
-                <LakeaIcon className="w-28 h-auto text-paper opacity-100" stroke="currentColor" strokeWidth="2.2" />
+                <LakeaIsland className="w-28 h-auto text-paper opacity-100" stroke="currentColor" strokeWidth="2.2" />
               </FadeIn>
             </div>
 
@@ -329,7 +329,7 @@ export default function Home() {
       {/* FOOTER */}
       <footer className="relative bg-[#161412] text-paper overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute -right-36 -bottom-16 z-0 w-[560px]">
-          <LakeaIcon className="w-full h-auto text-paper opacity-[0.04]" stroke="currentColor" strokeWidth="2.2" />
+          <LakeaIsland className="w-full h-auto text-paper opacity-[0.04]" stroke="currentColor" strokeWidth="2.2" />
         </div>
         <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 pt-14 sm:pt-16 pb-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10 border-b border-[rgba(245,239,230,0.10)]">

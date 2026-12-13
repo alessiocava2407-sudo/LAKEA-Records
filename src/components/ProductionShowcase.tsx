@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { LakeaIcon } from "./Logo";
+import { LakeaIsland } from "./Logo";
 
 const productions = [
   {
@@ -130,7 +130,7 @@ export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }
 
       <aside className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#8ECAD2]/20 bg-[#2C6B7C]/12 p-6 sm:flex-row sm:items-center sm:p-7 lg:col-span-12">
         <div className="flex items-start gap-5">
-          <LakeaIcon className="mt-1 w-10 shrink-0 text-[#F5EFE6] opacity-90" />
+          <LakeaIsland className="mt-1 w-10 shrink-0 text-[#F5EFE6] opacity-90" />
           <div>
             <p className="meta text-[#8ECAD2]">CATALOGO IN APERTURA · NUOVE USCITE 2026/2027</p>
             <p className="mt-2 max-w-2xl text-[14px] leading-6 text-paper/65">

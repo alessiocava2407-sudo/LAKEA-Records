@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import { useReducedMotion } from "motion/react";
-import { LakeaIcon } from "./Logo";
+import { LakeaIsland } from "./Logo";
 
 type BadgeStyle = CSSProperties & {
   "--rx": string;
@@ -76,7 +76,7 @@ export function LakeaBadge() {
       element.style.setProperty("--glare-x", `${pointer.glareX}%`);
       element.style.setProperty("--glare-y", `${pointer.glareY}%`);
       element.style.setProperty("--glare-angle", `${pointer.glareAngle}deg`);
-      element.style.setProperty("--glare-opacity", "0.35");
+      element.style.setProperty("--glare-opacity", "0.18");
     });
   };
 
@@ -170,10 +170,10 @@ export function LakeaBadge() {
         style={{
           opacity: "var(--glare-opacity)",
           backgroundImage:
-            "radial-gradient(circle at var(--glare-x) var(--glare-y), rgba(245, 239, 230, 0.9) 0%, rgba(79, 163, 184, 0.62) 20%, rgba(230, 213, 184, 0.34) 42%, transparent 70%), linear-gradient(var(--glare-angle), rgba(79, 163, 184, 0.32), rgba(245, 239, 230, 0.06) 34%, rgba(230, 213, 184, 0.24) 62%, transparent 88%)",
+            "radial-gradient(circle at var(--glare-x) var(--glare-y), rgba(245, 239, 230, 0.65) 0%, rgba(79, 163, 184, 0.35) 20%, rgba(230, 213, 184, 0.2) 42%, transparent 70%), linear-gradient(var(--glare-angle), rgba(79, 163, 184, 0.16), rgba(245, 239, 230, 0.035) 34%, rgba(230, 213, 184, 0.12) 62%, transparent 88%)",
         }}
       />
-      <LakeaIcon
+      <LakeaIsland
         className="pointer-events-none absolute left-[18px] top-1/2 z-10 w-[48px] -translate-y-1/2 text-[#F5EFE6] opacity-100"
         stroke="currentColor"
         strokeWidth="2.2"
