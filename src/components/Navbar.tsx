@@ -29,7 +29,7 @@ export function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-5 pt-3 sm:pt-4">
       <nav
-        className={`mx-auto max-w-[1400px] rounded-full border transition-all duration-500 ${
+        className={`mx-auto max-w-[1400px] rounded-full border transition-all duration-500 lg:pr-20 ${
           scrolled || open
             ? "bg-[#F5EFE6]/92 backdrop-blur-md border-[rgba(22,20,18,0.08)] shadow-[0_8px_30px_rgba(22,20,18,0.06)]"
             : "bg-[#F5EFE6]/70 backdrop-blur-sm border-transparent"

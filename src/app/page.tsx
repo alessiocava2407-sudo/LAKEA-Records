@@ -78,7 +78,7 @@ export default function Home() {
         <div className="warm-glow bg-[#2C6B7C]/18 w-[520px] h-[520px] -top-20 -left-24" aria-hidden="true" />
         <div className="warm-glow bg-[#8ECAD2]/35 w-[420px] h-[420px] top-40 right-[10%]" aria-hidden="true" />
 
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-16 xl:pr-10 pt-28 sm:pt-32 pb-10 sm:pb-14 min-h-[100svh] flex flex-col justify-center">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 pt-28 sm:pt-32 pb-10 sm:pb-14 min-h-[100svh] flex flex-col justify-center">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             <div className="lg:col-span-6 relative z-10">
               <FadeIn>
@@ -151,7 +151,7 @@ export default function Home() {
       {/* MANIFESTO */}
       <section id="manifesto" className="bg-[#EAE0D2] text-ink relative overflow-hidden">
         <ManifestoParallax />
-        <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-16 xl:pr-10 py-20 sm:py-24 lg:py-28">
+        <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
             <div className="lg:col-span-7">
               <SectionHeading
@@ -220,7 +220,7 @@ export default function Home() {
       <section id="produzioni" className="bg-[#161412] text-paper relative overflow-hidden">
         <div className="warm-glow bg-[#2C6B7C]/20 w-[480px] h-[480px] -top-20 -left-20" aria-hidden="true" />
         <div className="warm-glow bg-[#8ECAD2]/12 w-[380px] h-[380px] bottom-0 right-[5%]" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-16 xl:pr-10 py-20 sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="mb-12 sm:mb-14 max-w-3xl">
             <p className="eyebrow mb-5 text-paper/55">Il suono / Produzioni</p>
             <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.8rem,6vw,5.2rem)] text-paper">
@@ -240,7 +240,7 @@ export default function Home() {
       {/* STUDIO */}
       <section id="studio" className="bg-[#F5EFE6] text-ink relative overflow-hidden">
         <div className="warm-glow bg-[#8ECAD2]/30 w-[420px] h-[420px] -top-10 right-0" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-16 xl:pr-10 py-20 sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-12 sm:mb-14">
             <div className="lg:col-span-7">
               <SectionHeading
@@ -281,7 +281,7 @@ export default function Home() {
       {/* METODO */}
       <section id="metodo" className="bg-[#EAE0D2] text-ink relative overflow-hidden">
         <div className="warm-glow bg-[#2C6B7C]/8 w-[340px] h-[340px] bottom-0 left-[10%]" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-16 xl:pr-10 py-20 sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-12 sm:mb-14">
             <div className="lg:col-span-7">
               <SectionHeading
@@ -366,7 +366,7 @@ export default function Home() {
       <section id="contatti" className="bg-sea text-paper relative overflow-hidden">
         <div className="warm-glow bg-[#A7DCE2]/25 w-[420px] h-[420px] -top-10 left-[10%]" aria-hidden="true" />
         <div className="warm-glow bg-[#163C48]/20 w-[360px] h-[360px] bottom-0 right-[5%]" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-16 xl:pr-10 py-20 sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
               <p className="eyebrow text-paper/75 mb-5">CONTATTI</p>
