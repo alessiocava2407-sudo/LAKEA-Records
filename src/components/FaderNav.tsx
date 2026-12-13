@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 
 const sections = [
   { id: "top", label: "INTRO", db: "0 dB" },
@@ -13,6 +14,7 @@ const sections = [
 ] as const;
 
 const RAIL_HEIGHT = 300;
+const DETENTS = [0, 0.2, 0.4, 0.6, 0.8, 1] as const;
 
 function FaderCap({
   dragging,
@@ -82,12 +84,23 @@ function FaderCap({
 export function FaderNav() {
   const railRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef(false);
+  const isSnappingRef = useRef(false);
+  const snappingTimerRef = useRef<number | null>(null);
   const frameRef = useRef<number | null>(null);
+  const lastPointerRef = useRef({ y: 0, time: 0 });
+  const pointerVelocityRef = useRef(0);
+  const impulseTimerRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [capPosition, setCapPosition] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [capHovered, setCapHovered] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [impulseIndex, setImpulseIndex] = useState<number | null>(null);
+  const capMotion = useMotionValue(0);
+  const capSpring = useSpring(capMotion, {
+    stiffness: 520,
+    damping: 34,
+  });
 
   useEffect(() => {
     const getAnchors = () =>
@@ -99,6 +112,7 @@ export function FaderNav() {
 
     const update = () => {
       frameRef.current = null;
+      if (dragRef.current || isSnappingRef.current) return;
       const anchors = getAnchors();
       const scrollPosition = window.scrollY;
       let nearestIndex = 0;
@@ -128,7 +142,9 @@ export function FaderNav() {
       }
 
       setActiveIndex(nearestIndex);
-      setCapPosition((progress / (sections.length - 1)) * RAIL_HEIGHT);
+      const nextPosition = (progress / (sections.length - 1)) * RAIL_HEIGHT;
+      setCapPosition(nextPosition);
+      capMotion.set(nextPosition);
     };
 
     const requestUpdate = () => {
@@ -145,10 +161,24 @@ export function FaderNav() {
       if (frameRef.current !== null) {
         window.cancelAnimationFrame(frameRef.current);
       }
+      if (impulseTimerRef.current !== null) {
+        window.clearTimeout(impulseTimerRef.current);
+      }
+      if (snappingTimerRef.current !== null) {
+        window.clearTimeout(snappingTimerRef.current);
+      }
     };
   }, []);
 
   const scrollToSection = (id: string) => {
+    isSnappingRef.current = true;
+    if (snappingTimerRef.current !== null) {
+      window.clearTimeout(snappingTimerRef.current);
+    }
+    snappingTimerRef.current = window.setTimeout(() => {
+      isSnappingRef.current = false;
+    }, 900);
+
     if (id === "top") {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
@@ -156,12 +186,63 @@ export function FaderNav() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const triggerImpulse = (index: number) => {
+    setImpulseIndex(index);
+    setActiveIndex(index);
+    if (impulseTimerRef.current !== null) {
+      window.clearTimeout(impulseTimerRef.current);
+    }
+    impulseTimerRef.current = window.setTimeout(() => {
+      setImpulseIndex(null);
+    }, 90);
+  };
+
+  const snapToIndex = (index: number) => {
+    const nextIndex = Math.max(0, Math.min(sections.length - 1, index));
+    const position = DETENTS[nextIndex] * RAIL_HEIGHT;
+    setDragging(false);
+    dragRef.current = false;
+    setActiveIndex(nextIndex);
+    setCapPosition(position);
+    capMotion.set(position);
+    triggerImpulse(nextIndex);
+    scrollToSection(sections[nextIndex].id);
+  };
+
   const updateDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragRef.current || !railRef.current) return;
     const rect = railRef.current.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-    const position = ratio * RAIL_HEIGHT;
+
+    let attractedRatio = ratio;
+    let nearestDetentIndex = 0;
+    let nearestDistance = 1;
+    DETENTS.forEach((detent, index) => {
+      const distance = Math.abs(ratio - detent);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestDetentIndex = index;
+      }
+    });
+
+    if (nearestDistance <= 0.035) {
+      const detent = DETENTS[nearestDetentIndex];
+      const strength = 1 - nearestDistance / 0.035;
+      attractedRatio = ratio + (detent - ratio) * strength * 0.82;
+    }
+
+    const now = performance.now();
+    if (lastPointerRef.current.time) {
+      const deltaTime = Math.max(1, now - lastPointerRef.current.time);
+      const deltaY = event.clientY - lastPointerRef.current.y;
+      pointerVelocityRef.current =
+        (deltaY / RAIL_HEIGHT) / deltaTime;
+    }
+    lastPointerRef.current = { y: event.clientY, time: now };
+
+    const position = attractedRatio * RAIL_HEIGHT;
     setCapPosition(position);
+    capMotion.set(position);
 
     const anchors = sections.map(({ id }) => {
       if (id === "top") return 0;
@@ -170,14 +251,29 @@ export function FaderNav() {
     });
     const target =
       anchors[0] +
-      ratio * Math.max(anchors[anchors.length - 1] - anchors[0], 0);
+      attractedRatio * Math.max(anchors[anchors.length - 1] - anchors[0], 0);
     window.scrollTo({ top: target, behavior: "auto" });
+
+    let nearestIndex = 0;
+    let nearestIndexDistance = 1;
+    DETENTS.forEach((detent, index) => {
+      const distance = Math.abs(attractedRatio - detent);
+      if (distance < nearestIndexDistance) {
+        nearestIndexDistance = distance;
+        nearestIndex = index;
+      }
+    });
+    if (nearestIndex !== activeIndex) {
+      triggerImpulse(nearestIndex);
+    }
   };
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     dragRef.current = true;
     setDragging(true);
+    lastPointerRef.current = { y: event.clientY, time: performance.now() };
+    pointerVelocityRef.current = 0;
     event.currentTarget.setPointerCapture(event.pointerId);
     document.documentElement.style.scrollBehavior = "auto";
     updateDrag(event);
@@ -186,7 +282,31 @@ export function FaderNav() {
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragRef.current) return;
     dragRef.current = false;
-    setDragging(false);
+    const rect = railRef.current?.getBoundingClientRect();
+    const finalRatio = rect
+      ? Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+      : Math.max(0, Math.min(1, capPosition / RAIL_HEIGHT));
+    let nearestIndex = 0;
+    let nearestDistance = 1;
+    DETENTS.forEach((detent, index) => {
+      const distance = Math.abs(finalRatio - detent);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    if (Math.abs(pointerVelocityRef.current) > 0.0012) {
+      nearestIndex = Math.max(
+        0,
+        Math.min(
+          sections.length - 1,
+          nearestIndex + (pointerVelocityRef.current > 0 ? 1 : -1),
+        ),
+      );
+    }
+
+    snapToIndex(nearestIndex);
     document.documentElement.style.scrollBehavior = "";
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -263,6 +383,9 @@ export function FaderNav() {
                       ? "w-6 bg-[#2C6B7C]"
                       : "w-4 bg-[#161412]/25 hover:bg-[#2C6B7C]"
                   }`}
+                  style={{
+                    transform: impulseIndex === index ? "scaleX(1.12)" : undefined,
+                  }}
                 />
               </button>
 
@@ -306,13 +429,22 @@ export function FaderNav() {
           </span>
         )}
 
-        <div
+        <motion.div
           role="slider"
           tabIndex={0}
           aria-label="Posizione fader"
           aria-valuemin={0}
           aria-valuemax={24}
           aria-valuenow={Math.round(ratio * 24)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+            event.preventDefault();
+            const nextIndex =
+              event.key === "ArrowUp"
+                ? Math.max(0, activeIndex - 1)
+                : Math.min(sections.length - 1, activeIndex + 1);
+            snapToIndex(nextIndex);
+          }}
           onMouseEnter={() => setCapHovered(true)}
           onMouseLeave={() => setCapHovered(false)}
           onPointerDown={(event) => {
@@ -326,11 +458,12 @@ export function FaderNav() {
             dragging ? "cursor-grabbing" : "cursor-grab"
           }`}
           style={{
-            top: `${Math.max(12, Math.min(RAIL_HEIGHT - 12, capPosition))}px`,
+            top: capSpring,
+            scale: impulseIndex !== null ? 1.06 : 1,
           }}
         >
           <FaderCap dragging={dragging} hovered={capHovered} />
-        </div>
+        </motion.div>
       </div>
     </nav>
   );
