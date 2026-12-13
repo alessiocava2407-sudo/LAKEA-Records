@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { SmoothScroll } from "@/components/SmoothScroll";
 import { BackToTop } from "@/components/BackToTop";
 
 const fraunces = Fraunces({
@@ -49,7 +48,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fraunces.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-full bg-paper text-ink antialiased">
-        <SmoothScroll />
         <BackToTop />
         <div className="grain-overlay" aria-hidden="true" />
         {children}
