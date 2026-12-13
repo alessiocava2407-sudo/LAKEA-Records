@@ -1,196 +1,240 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { motion, useAnimationControls, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 type LiveOrbProps = {
   color: string;
+  eyeColor?: string;
+  hoverEyeColor?: string;
   size?: number;
-  blinkDelay?: number;
+  seed?: number;
 };
 
 export function LiveOrb({
   color,
+  eyeColor = "#F5EFE6",
+  hoverEyeColor = "#FFFFFF",
   size = 78,
-  blinkDelay = 0,
+  seed = 1,
 }: LiveOrbProps) {
   const orbRef = useRef<HTMLDivElement>(null);
-  const pupilLeftRef = useRef<HTMLDivElement>(null);
-  const pupilRightRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<number | null>(null);
-  const targetRef = useRef({ x: 0, y: 0 });
-  const currentRef = useRef({ x: 0, y: 0 });
+  const eyesRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef({ x: 18, y: -14 });
+  const currentRef = useRef({ x: 18, y: -14 });
+  const trackingRef = useRef(false);
+  const idleTimerRef = useRef<number | null>(null);
+  const trackingExitTimerRef = useRef<number | null>(null);
+  const blinkControls = useAnimationControls();
   const reduceMotion = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
-    const pupilRefs = [pupilLeftRef, pupilRightRef];
     const coarsePointer = window.matchMedia("(pointer: coarse)");
 
-    const resetPupils = () => {
-      targetRef.current = { x: 0, y: 0 };
+    const clearIdleTimer = () => {
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+    };
 
-      if (reduceMotion) {
-        currentRef.current = { x: 0, y: 0 };
-        pupilRefs.forEach((pupilRef) => {
-          if (pupilRef.current) {
-            pupilRef.current.style.transform = "translate3d(0px, 0px, 0)";
+    const clearTrackingExitTimer = () => {
+      if (trackingExitTimerRef.current !== null) {
+        window.clearTimeout(trackingExitTimerRef.current);
+        trackingExitTimerRef.current = null;
+      }
+    };
+
+    let idleRandomState = seed * 92821;
+    const seededRandom = () => {
+      idleRandomState = (idleRandomState * 16807) % 2147483647;
+      return (idleRandomState - 1) / 2147483646;
+    };
+
+    const startIdleLook = () => {
+      clearIdleTimer();
+
+      const scheduleIdleLook = () => {
+        const delay = 1400 + seededRandom() * 2400 + (seed * 110);
+        idleTimerRef.current = window.setTimeout(() => {
+          const directions = [
+            { x: -22, y: -12 },
+            { x: 18, y: -18 },
+            { x: 24, y: 5 },
+            { x: -18, y: 14 },
+            { x: 8, y: 21 },
+            { x: -24, y: 3 },
+            { x: 16, y: -6 },
+          ];
+          const shouldPause = seededRandom() < 0.22;
+
+          if (!shouldPause) {
+            targetRef.current =
+              directions[Math.floor(seededRandom() * directions.length)];
           }
-        });
-      }
+
+          scheduleIdleLook();
+        }, Math.min(delay, 3800));
+      };
+
+      scheduleIdleLook();
     };
 
-    const renderPupils = () => {
-      frameRef.current = null;
+    const enterIdleLook = () => {
+      clearTrackingExitTimer();
+      trackingRef.current = false;
+      startIdleLook();
 
-      const next = currentRef.current;
-      const target = targetRef.current;
-      next.x += (target.x - next.x) * 0.32;
-      next.y += (target.y - next.y) * 0.32;
-
-      pupilRefs.forEach((pupilRef) => {
-        if (pupilRef.current) {
-          pupilRef.current.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
-        }
-      });
-
-      if (Math.abs(target.x - next.x) > 0.05 || Math.abs(target.y - next.y) > 0.05) {
-        frameRef.current = window.requestAnimationFrame(renderPupils);
-      }
-    };
-
-    const scheduleRender = () => {
-      if (frameRef.current === null) {
-        frameRef.current = window.requestAnimationFrame(renderPupils);
+      if (!idleTimerRef.current) {
+        targetRef.current = { x: -18 - seed * 2, y: 10 + seed };
       }
     };
 
     const handleMouseMove = (event: MouseEvent) => {
       if (coarsePointer.matches || !orbRef.current) {
-        resetPupils();
         return;
       }
 
       const rect = orbRef.current.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      const deltaX = event.clientX - centerX;
-      const deltaY = event.clientY - centerY;
-      const distance = Math.hypot(deltaX, deltaY);
+      const distance = Math.hypot(
+        event.clientX - centerX,
+        event.clientY - centerY,
+      );
 
-      if (distance === 0) {
-        resetPupils();
-        scheduleRender();
+      clearTrackingExitTimer();
+
+      if (distance <= 420) {
+        trackingRef.current = true;
+        clearIdleTimer();
+
+        const deltaX = event.clientX - centerX;
+        const deltaY = event.clientY - centerY;
+        targetRef.current = {
+          x: Math.max(-24, Math.min(24, (deltaX / (size / 2)) * 24)),
+          y: Math.max(-24, Math.min(24, (deltaY / (size / 2)) * 24)),
+        };
         return;
       }
 
-      const maxX = size * 0.075;
-      const maxY = size * 0.105;
-      const normalizedX = deltaX / distance;
-      const normalizedY = deltaY / distance;
-      const radiusLimit = Math.min(size * 0.11, distance);
-
-      targetRef.current = {
-        x: normalizedX * radiusLimit * (0.68 + 0.32 * Math.min(Math.abs(normalizedX), 1)),
-        y: normalizedY * radiusLimit * (0.68 + 0.32 * Math.min(Math.abs(normalizedY), 1)),
-      };
-
-      targetRef.current.x = Math.max(-maxX, Math.min(maxX, targetRef.current.x));
-      targetRef.current.y = Math.max(-maxY, Math.min(maxY, targetRef.current.y));
-      scheduleRender();
-    };
-
-    const handleWindowMouseOut = (event: MouseEvent) => {
-      if (!event.relatedTarget) {
-        resetPupils();
-        scheduleRender();
+      if (trackingRef.current && trackingExitTimerRef.current === null) {
+        trackingExitTimerRef.current = window.setTimeout(() => {
+          enterIdleLook();
+        }, 900);
       }
     };
 
+    const handleMouseOut = (event: MouseEvent) => {
+      if (!event.relatedTarget) {
+        enterIdleLook();
+      }
+    };
+
+    const handleTouchChange = () => {
+      if (coarsePointer.matches) {
+        enterIdleLook();
+      }
+    };
+
+    let frame = 0;
+    const renderEyes = () => {
+      const next = currentRef.current;
+      const target = targetRef.current;
+      next.x += (target.x - next.x) * 0.12;
+      next.y += (target.y - next.y) * 0.12;
+
+      if (eyesRef.current) {
+        eyesRef.current.style.transform =
+          `translate3d(-50%, -50%, 0) translate3d(${next.x}px, ${next.y}px, 0)`;
+      }
+
+      frame = window.requestAnimationFrame(renderEyes);
+    };
+
+    startIdleLook();
+    frame = window.requestAnimationFrame(renderEyes);
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("mouseout", handleWindowMouseOut, { passive: true });
-    coarsePointer.addEventListener("change", resetPupils);
+    window.addEventListener("mouseout", handleMouseOut);
+    coarsePointer.addEventListener("change", handleTouchChange);
+
+    let blinkTimer: number | null = null;
+    let blinkMounted = true;
+
+    const scheduleBlink = () => {
+      if (!blinkMounted) return;
+      const delay =
+        (3000 + seededRandom() * 3500) +
+        (seed - 1) * 180;
+      blinkTimer = window.setTimeout(() => {
+        if (!reduceMotion) {
+          void blinkControls.start({
+            scaleY: [1, 0.08, 1],
+            transition: {
+              duration: 0.13,
+              times: [0, 0.5, 1],
+              ease: "easeInOut",
+            },
+          });
+        }
+        scheduleBlink();
+      }, delay);
+    };
+
+    blinkTimer = window.setTimeout(scheduleBlink, (seed * 180) + 300);
 
     return () => {
+      blinkMounted = false;
+      if (blinkTimer !== null) window.clearTimeout(blinkTimer);
+      clearIdleTimer();
+      clearTrackingExitTimer();
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseout", handleWindowMouseOut);
-      coarsePointer.removeEventListener("change", resetPupils);
-      if (frameRef.current !== null) {
-        window.cancelAnimationFrame(frameRef.current);
-      }
+      window.removeEventListener("mouseout", handleMouseOut);
+      coarsePointer.removeEventListener("change", handleTouchChange);
+      window.cancelAnimationFrame(frame);
     };
-  }, [reduceMotion, size]);
-
-  const eyeSize = Math.round(size * 0.28);
-  const eyeHeight = Math.round(size * 0.39);
-  const pupilSize = Math.round(size * 0.13);
+  }, [blinkControls, reduceMotion, seed, size]);
 
   return (
     <div
       ref={orbRef}
       aria-hidden="true"
-      className="relative shrink-0 rounded-full select-none overflow-hidden"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="relative shrink-0 rounded-full overflow-hidden select-none"
       style={{
         width: size,
         height: size,
-        background: `radial-gradient(circle at 28% 22%, rgba(245, 239, 230, 0.28), transparent 38%), ${color}`,
-        boxShadow:
-          "inset -6px -10px 18px rgba(10, 10, 10, 0.42), inset 4px 5px 12px rgba(245, 239, 230, 0.08)",
+        backgroundColor: color,
       }}
     >
       <motion.div
-        className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-[4px]"
-        initial={false}
-        animate={
-          reduceMotion
-            ? { scaleY: 1 }
-            : { scaleY: [1, 0.08, 1] }
-        }
-        transition={
-          reduceMotion
-            ? { duration: 0 }
-            : {
-                duration: 0.16,
-                times: [0, 0.5, 1],
-                repeat: Infinity,
-                repeatDelay: 4.5,
-                delay: blinkDelay,
-                ease: "easeInOut",
-              }
-        }
+        className="absolute left-1/2 top-1/2 origin-center"
+        animate={{ scaleY: hovered && !reduceMotion ? 1.14 : 1 }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
       >
-        {[pupilLeftRef, pupilRightRef].map((pupilRef, index) => (
-          <div
-            key={index}
-            className="relative shrink-0 rounded-[50%] bg-[#F5EFE6]"
-            style={{ width: eyeSize, height: eyeHeight }}
-          >
-            <div
-              ref={pupilRef}
-              className="absolute left-1/2 top-1/2"
-              style={{
-                width: pupilSize,
-                height: pupilSize,
-                marginLeft: -pupilSize / 2,
-                marginTop: -pupilSize / 2,
-                transform: "translate3d(0, 0, 0)",
-                transition: "transform 90ms ease-out",
-                willChange: "transform",
-              }}
-            >
-              <div className="absolute inset-0 rounded-full bg-[#161412] transition-transform duration-300 group-hover:scale-[1.12]">
-                <span
-                  className="absolute rounded-full bg-white"
-                  style={{
-                    width: 2,
-                    height: 2,
-                    left: "20%",
-                    top: "18%",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        ))}
+        <motion.div
+          ref={eyesRef}
+          className="absolute flex items-center gap-[10px]"
+          animate={reduceMotion ? { scaleY: 1 } : undefined}
+          style={{
+            left: "50%",
+            top: "50%",
+            transform:
+              "translate3d(-50%, -50%, 0) translate3d(18px, -14px, 0)",
+            willChange: "transform",
+          }}
+        >
+          {[0, 1].map((eye) => (
+            <motion.div
+              key={eye}
+              className="w-[5px] h-[15px] rounded-full shrink-0"
+              animate={reduceMotion ? { scaleY: 1 } : blinkControls}
+              style={{ backgroundColor: hovered ? hoverEyeColor : eyeColor }}
+            />
+          ))}
+        </motion.div>
       </motion.div>
     </div>
   );

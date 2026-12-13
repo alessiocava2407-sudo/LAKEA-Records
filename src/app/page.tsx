@@ -16,7 +16,9 @@ const founders = [
     moniker: "∆LE",
     name: "Alessio Cavallaro",
     color: "#2C6B7C",
-    blinkDelay: 0.4,
+    eyeColor: "#F5EFE6",
+    hoverEyeColor: "#FFFFFF",
+    seed: 1,
     instagram: "https://www.instagram.com/prodd.ale",
     handle: "@prodd.ale",
   },
@@ -24,13 +26,17 @@ const founders = [
     moniker: "seppia",
     name: "Giuseppe Fragalà",
     color: "#161412",
-    blinkDelay: 1.7,
+    eyeColor: "#F5EFE6",
+    hoverEyeColor: "#FFFFFF",
+    seed: 2,
   },
   {
     moniker: "Ledian",
     name: "Daniele Privitera",
     color: "#4FA3B8",
-    blinkDelay: 2.9,
+    eyeColor: "#161412",
+    hoverEyeColor: "#F5EFE6",
+    seed: 3,
     instagram: "https://www.instagram.com/iosonoledian/",
     handle: "@iosonoledian",
   },
@@ -38,7 +44,9 @@ const founders = [
     moniker: "Filo",
     name: "Filippo Caruso",
     color: "#B5654B",
-    blinkDelay: 1.1,
+    eyeColor: "#F5EFE6",
+    hoverEyeColor: "#FFFFFF",
+    seed: 4,
     instagram: "https://www.instagram.com/chiamamifilo/",
     handle: "@chiamamifilo",
   },
@@ -322,8 +330,10 @@ export default function Home() {
                   <div className="mb-6 flex justify-center">
                     <LiveOrb
                       color={founder.color}
+                      eyeColor={founder.eyeColor}
+                      hoverEyeColor={founder.hoverEyeColor}
                       size={78}
-                      blinkDelay={founder.blinkDelay}
+                      seed={founder.seed}
                     />
                   </div>
                   <h3 className="font-serif text-[24px] leading-tight text-[#161412]">
