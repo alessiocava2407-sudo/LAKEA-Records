@@ -2,11 +2,12 @@ import { Navbar } from "@/components/Navbar";
 import { ContactForm } from "@/components/ContactForm";
 import { ProductionShowcase } from "@/components/ProductionShowcase";
 import { Reveal, FadeIn, MaskedLines } from "@/components/Reveal";
-import { LakeaIcon, LakeaLogo } from "@/components/Logo";
+import { LakeaIcon, LakeaLogo, LakeaWordmark } from "@/components/Logo";
 import { ManifestoParallax } from "@/components/ManifestoParallax";
 import { StudioServices } from "@/components/StudioServices";
 import { MethodSteps } from "@/components/MethodSteps";
 import { LakeaBadge } from "@/components/LakeaBadge";
+import { IntroLoader } from "@/components/IntroLoader";
 
 function SectionHeading({
   eyebrow,
@@ -28,6 +29,7 @@ function SectionHeading({
 export default function Home() {
   return (
     <div id="top" className="min-h-screen bg-paper text-ink">
+      <IntroLoader />
       <Navbar />
 
       {/* HERO */}
@@ -333,7 +335,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10 border-b border-[rgba(245,239,230,0.10)]">
             <div className="lg:col-span-4">
               <div className="flex items-center gap-3 mb-5">
-                <LakeaLogo className="w-32 h-32 text-paper opacity-100" />
+                <LakeaWordmark className="h-auto w-full max-w-[280px] text-[#F5EFE6]" />
               </div>
               <p className="text-[15px] leading-7 text-paper/60 max-w-xs">
                 Etichetta indipendente e studio di registrazione. Suono artigianale, radice mediterranea.
