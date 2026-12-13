@@ -1,8 +1,9 @@
 import { Navbar } from "@/components/Navbar";
 import { ContactForm } from "@/components/ContactForm";
+import { Footer } from "@/components/Footer";
 import { ProductionShowcase } from "@/components/ProductionShowcase";
 import { Reveal, FadeIn, MaskedLines } from "@/components/Reveal";
-import { LakeaFullLogo, LakeaIsland, LakeaWordmark } from "@/components/Logo";
+import { LakeaFullLogo, LakeaIsland } from "@/components/Logo";
 import { ManifestoParallax } from "@/components/ManifestoParallax";
 import { StudioServices } from "@/components/StudioServices";
 import { MethodSteps } from "@/components/MethodSteps";
@@ -283,17 +284,18 @@ export default function Home() {
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
-              <p className="eyebrow text-paper/75 mb-5">Contatti</p>
+              <p className="eyebrow text-paper/75 mb-5">CONTATTI</p>
               <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.8rem,6vw,5rem)] max-w-[620px] text-paper">
                 <span className="block">Portiamo la tua musica</span>
-              </Reveal>
-              <Reveal as="h2" delay={0.06} className="serif-title leading-[1.08] text-[clamp(2.8rem,6vw,5rem)] max-w-[620px] text-paper">
-                <span className="block">nel <em className="text-[#F5EFE6]">mondo</em>.</span>
+                <span className="block">nel mondo.</span>
               </Reveal>
 
               <FadeIn delay={0.15} className="mt-7 max-w-md">
                 <p className="text-[17px] sm:text-[18px] leading-8 text-paper/88">
-                  Per prenotare una sessione o inviarci una demo, qui puoi contattare direttamente chi fa musica.
+                  Seguiamo pochi progetti selezionati alla volta. Che tu voglia
+                  proporci un brano per l’etichetta o lavorare insieme a
+                  produzione, mix e master, qui parli direttamente con il
+                  collettivo.
                 </p>
               </FadeIn>
 
@@ -309,8 +311,8 @@ export default function Home() {
                   <span className="text-[16px] text-paper/95">Catania, Sicilia</span>
                 </div>
                 <div className="flex items-baseline justify-between gap-6 pb-4 border-b border-[rgba(245,239,230,0.22)]">
-                  <span className="text-[13px] text-paper/70">Studio</span>
-                  <span className="text-[15px] text-paper/90 text-right">Registrazione, mix, master, sviluppo</span>
+                  <span className="text-[13px] text-paper/70">Attività</span>
+                  <span className="text-[15px] text-paper/90 text-right">Label, produzione, mix &amp; master</span>
                 </div>
               </FadeIn>
 
@@ -326,60 +328,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="relative bg-[#161412] text-paper overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -bottom-16 z-0 w-[560px]">
-          <LakeaIsland className="w-full h-auto text-paper opacity-[0.04]" stroke="currentColor" strokeWidth="2.2" />
-        </div>
-        <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 pt-14 sm:pt-16 pb-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10 border-b border-[rgba(245,239,230,0.10)]">
-            <div className="lg:col-span-4">
-              <div className="flex items-center gap-3 mb-5">
-                <LakeaWordmark className="h-auto w-full max-w-[280px] text-[#F5EFE6]" />
-              </div>
-              <p className="text-[15px] leading-7 text-paper/60 max-w-xs">
-                Etichetta indipendente e studio di registrazione. Suono artigianale, radice mediterranea.
-              </p>
-            </div>
-
-            <div className="lg:col-span-2 lg:col-start-7">
-              <p className="text-[12px] font-semibold tracking-[0.16em] uppercase text-paper/40 mb-4">Esplora</p>
-              <ul className="space-y-3 text-[14px] text-paper/72">
-                <li><a className="hover:text-[#8ECAD2] transition-colors" href="#produzioni">Produzioni</a></li>
-                <li><a className="hover:text-[#8ECAD2] transition-colors" href="#studio">Studio</a></li>
-                <li><a className="hover:text-[#8ECAD2] transition-colors" href="#metodo">Metodo</a></li>
-                <li><a className="hover:text-[#8ECAD2] transition-colors" href="#contatti">Contatti</a></li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-3">
-              <p className="text-[12px] font-semibold tracking-[0.16em] uppercase text-paper/40 mb-4">Contatti</p>
-              <ul className="space-y-3 text-[14px] text-paper/72">
-                <li>
-                  <a className="hover:text-[#8ECAD2] transition-colors" href="https://instagram.com/lakea_records" target="_blank" rel="noopener noreferrer">
-                    @lakea_records
-                  </a>
-                </li>
-                <li className="text-paper/55">Catania, Sicilia</li>
-                <li className="text-paper/55">Booking e demo dal modulo</li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-2">
-              <p className="text-[12px] font-semibold tracking-[0.16em] uppercase text-paper/40 mb-4">Nota</p>
-              <p className="text-[14px] leading-7 text-paper/50">
-                Dal mare alla traccia.<br />© 2026 LAKEA Records
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <p className="text-[12px] tracking-[0.06em] text-paper/35">Fatta con cura, in Sicilia.</p>
-            <p className="meta text-paper/30">Catania, IT</p>
-          </div>
-        </div>
-
-      </footer>
+      <Footer />
     </div>
   );
 }

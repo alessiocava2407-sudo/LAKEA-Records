@@ -1,13 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-type Mode = "studio" | "demo";
-const requestChips = ["Voce", "Produzione", "Mix & Master", "Singolo", "EP"];
+type Mode = "demo" | "production";
+
+const requestChips: Record<Mode, string[]> = {
+  demo: ["Singolo", "EP", "Progetto completo", "Voce & Strumenti"],
+  production: ["Voce", "Produzione", "Mix & Master", "Singolo", "EP"],
+};
+
+const modeContent: Record<
+  Mode,
+  { eyebrow: string; title: string; description: string }
+> = {
+  demo: {
+    eyebrow: "CATALOGO & LABEL",
+    title: "Proponi la tua musica.",
+    description:
+      "Cerchi un’etichetta indipendente che segua l’uscita invece della solita distribuzione automatica? Mandaci un link privato e raccontaci il progetto.",
+  },
+  production: {
+    eyebrow: "SU RICHIESTA",
+    title: "Lavoriamo al tuo suono.",
+    description:
+      "Affianchiamo progetti selezionati su produzione, ripresa vocale, mix e master. Raccontaci a che punto è il brano e valutiamo insieme come procedere.",
+  },
+};
 
 export function ContactForm() {
-  const [mode, setMode] = useState<Mode>("studio");
+  const [mode, setMode] = useState<Mode>("demo");
   const [mailtoUrl, setMailtoUrl] = useState("");
   const [selectedChips, setSelectedChips] = useState<string[]>([]);
   const reduce = useReducedMotion();
@@ -22,25 +45,38 @@ export function ContactForm() {
     return () => window.removeEventListener("lakea:request-demo", requestDemo);
   }, []);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const changeMode = (nextMode: Mode) => {
+    setMode(nextMode);
+    setMailtoUrl("");
+    setSelectedChips([]);
+  };
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
     const value = (name: string) => String(formData.get(name) ?? "").trim();
     const name = value("name");
-    const subject =
-      mode === "studio"
-        ? `Richiesta sessione — ${name}`
-        : `Invio demo — ${name}`;
+    const isDemo = mode === "demo";
+    const subject = isDemo
+      ? `Proposta demo — ${name}`
+      : `Richiesta produzione e mix — ${name}`;
     const details = [
-      `Tipo di richiesta: ${mode === "studio" ? "Prenotazione studio" : "Demo"}`,
-      `Nome: ${name}`,
+      `Tipo di richiesta: ${isDemo ? "Invio demo" : "Produzione & Mix"}`,
+      `Nome artista / progetto: ${name}`,
       `Email: ${value("email")}`,
-      ...(mode === "studio"
-        ? [`Servizio: ${value("service")}`, `Periodo: ${value("period")}`]
-        : [`Link demo: ${value("demo")}`, `Genere / riferimenti: ${value("genre")}`]),
-      ...(selectedChips.length ? [`Interessi: ${selectedChips.join(", ")}`] : []),
+      ...(isDemo
+        ? [
+            `Link privato: ${value("demo")}`,
+            `Genere / riferimenti: ${value("genre")}`,
+          ]
+        : [
+            `Ambito richiesto: ${value("service")}`,
+            `Tempistiche indicative: ${value("period")}`,
+          ]),
+      ...(selectedChips.length
+        ? [`Interessi: ${selectedChips.join(", ")}`]
+        : []),
       `Messaggio: ${value("message")}`,
     ].join("\n");
     const url = `mailto:info.lakearecords@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(details)}`;
@@ -49,10 +85,11 @@ export function ContactForm() {
     window.location.href = url;
   };
 
+  const content = modeContent[mode];
+
   return (
-    <div className="contact-form bg-[#1B1917] text-paper p-6 sm:p-8 lg:p-10 rounded-[32px] border border-[rgba(245,239,230,0.08)] shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
+    <div className="contact-form rounded-[32px] border border-[rgba(245,239,230,0.08)] bg-[#1B1917] p-6 text-paper shadow-[0_20px_60px_rgba(0,0,0,0.18)] sm:p-8 lg:p-10">
       <div className="mb-8">
-        <p className="text-[12px] font-semibold tracking-[0.16em] uppercase text-paper/50 mb-3">Scrivici</p>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={mode}
@@ -61,79 +98,66 @@ export function ContactForm() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: reduce ? 0 : 0.22 }}
           >
-            <h3 className="font-serif text-[36px] leading-[0.95] tracking-[-0.02em] text-paper sm:text-[42px]">
-              {mode === "studio" ? "Prenota una sessione." : "Inviaci la tua demo."}
+            <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-paper/50">
+              {content.eyebrow}
+            </p>
+            <h3 className="font-serif text-[36px] leading-[1.08] tracking-[-0.02em] text-paper sm:text-[42px]">
+              {content.title}
             </h3>
             <p className="mt-4 max-w-md text-[15px] leading-7 text-paper/65">
-              {mode === "studio"
-                ? "Raccontaci cosa vuoi registrare e troviamo insieme il momento giusto."
-                : "Mandaci il tuo brano e una piccola presentazione: lo ascolteremo con attenzione."}
+              {content.description}
             </p>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 mb-10" role="tablist" aria-label="Tipo di richiesta">
-        <motion.button
-          type="button"
-          layout
-          role="tab"
-          aria-selected={mode === "studio"}
-          onClick={() => { setMode("studio"); setMailtoUrl(""); setSelectedChips([]); }}
-          className={`relative rounded-full border px-5 py-3.5 text-[13px] font-medium transition-colors duration-300 whitespace-nowrap sm:px-6 ${
-            mode === "studio"
-              ? "border-[#F5EFE6] text-[#161412]"
-              : "border-[rgba(245,239,230,0.25)] bg-transparent text-paper/75 hover:border-[rgba(245,239,230,0.45)] hover:text-paper"
-          }`}
-        >
-          <AnimatePresence initial={false}>
-            {mode === "studio" && (
-              <motion.span
-                layoutId="contact-mode-pill"
-                initial={reduce ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 rounded-full bg-[#F5EFE6] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
-                transition={{ duration: reduce ? 0 : 0.3 }}
-              />
-            )}
-          </AnimatePresence>
-          <span className="relative z-10">Prenota una sessione</span>
-        </motion.button>
-        <motion.button
-          type="button"
-          layout
-          role="tab"
-          aria-selected={mode === "demo"}
-          onClick={() => { setMode("demo"); setMailtoUrl(""); setSelectedChips([]); }}
-          className={`relative rounded-full border px-5 py-3.5 text-[13px] font-medium transition-colors duration-300 whitespace-nowrap sm:px-6 ${
-            mode === "demo"
-              ? "border-[#F5EFE6] text-[#161412]"
-              : "border-[rgba(245,239,230,0.25)] bg-transparent text-paper/75 hover:border-[rgba(245,239,230,0.45)] hover:text-paper"
-          }`}
-        >
-          <AnimatePresence initial={false}>
-            {mode === "demo" && (
-              <motion.span
-                layoutId="contact-mode-pill"
-                initial={reduce ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 rounded-full bg-[#F5EFE6] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
-                transition={{ duration: reduce ? 0 : 0.3 }}
-              />
-            )}
-          </AnimatePresence>
-          <span className="relative z-10">Invia una demo</span>
-        </motion.button>
+      <div
+        className="mb-10 flex flex-wrap items-center gap-3"
+        role="tablist"
+        aria-label="Tipo di richiesta"
+      >
+        {(
+          [
+            ["demo", "Invia una demo"],
+            ["production", "Produzione & Mix"],
+          ] as const
+        ).map(([tabMode, label]) => (
+          <motion.button
+            key={tabMode}
+            type="button"
+            layout
+            role="tab"
+            aria-selected={mode === tabMode}
+            onClick={() => changeMode(tabMode)}
+            className={`relative whitespace-nowrap rounded-full border px-5 py-3.5 text-[13px] font-medium transition-colors duration-300 sm:px-6 ${
+              mode === tabMode
+                ? "border-[#F5EFE6] text-[#161412]"
+                : "border-[rgba(245,239,230,0.25)] bg-transparent text-paper/75 hover:border-[rgba(245,239,230,0.45)] hover:text-paper"
+            }`}
+          >
+            <AnimatePresence initial={false}>
+              {mode === tabMode && (
+                <motion.span
+                  layoutId="contact-mode-pill"
+                  initial={reduce ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 rounded-full bg-[#F5EFE6] shadow-[0_6px_18px_rgba(0,0,0,0.18)]"
+                  transition={{ duration: reduce ? 0 : 0.3 }}
+                />
+              )}
+            </AnimatePresence>
+            <span className="relative z-10">{label}</span>
+          </motion.button>
+        ))}
       </div>
 
       <div className="mb-8">
         <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.12em] text-paper/45">
-          {mode === "studio" ? "Su cosa vuoi lavorare?" : "Che progetto ci mandi?"}
+          {mode === "demo" ? "Che progetto ci mandi?" : "Che cosa ti serve?"}
         </p>
         <div className="flex flex-wrap gap-2">
-          {requestChips.map((chip) => {
+          {requestChips[mode].map((chip) => {
             const selected = selectedChips.includes(chip);
             return (
               <motion.button
@@ -178,100 +202,145 @@ export function ContactForm() {
             transition={{ duration: reduce ? 0 : 0.24 }}
             className="space-y-6"
           >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-2 block text-[12px] font-medium tracking-[0.04em] text-paper/55">
+                  Nome artista / progetto
+                </span>
+                <input
+                  className="field-input"
+                  name="name"
+                  required
+                  placeholder="Artista o nome del progetto"
+                  autoComplete="name"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-[12px] font-medium tracking-[0.04em] text-paper/55">
+                  Email
+                </span>
+                <input
+                  className="field-input"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="nome@email.com"
+                  autoComplete="email"
+                />
+              </label>
+            </div>
+
+            {mode === "demo" ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-[12px] font-medium tracking-[0.04em] text-paper/55">
+                    Link privato (SoundCloud, Drive, Dropbox)
+                  </span>
+                  <input
+                    className="field-input"
+                    name="demo"
+                    type="url"
+                    required
+                    placeholder="https://"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[12px] font-medium tracking-[0.04em] text-paper/55">
+                    Genere / Riferimenti
+                  </span>
+                  <input
+                    className="field-input"
+                    name="genre"
+                    placeholder="Es. indie pop, R&B, elettronica"
+                  />
+                </label>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-[12px] font-medium tracking-[0.04em] text-paper/55">
+                    Ambito richiesto
+                  </span>
+                  <div className="relative">
+                    <select
+                      name="service"
+                      className="field-input cursor-pointer appearance-none pr-8"
+                      defaultValue="Produzione completa"
+                    >
+                      <option className="bg-[#1B1917] text-paper">Produzione completa</option>
+                      <option className="bg-[#1B1917] text-paper">Mix &amp; Master</option>
+                      <option className="bg-[#1B1917] text-paper">Produzione + Mix &amp; Master</option>
+                      <option className="bg-[#1B1917] text-paper">Ripresa vocale e finitura</option>
+                    </select>
+                    <svg
+                      className="pointer-events-none absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 text-paper/35"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      aria-hidden="true"
+                    >
+                      <path d="m7 9 5 5 5-5" />
+                    </svg>
+                  </div>
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[12px] font-medium tracking-[0.04em] text-paper/55">
+                    Tempistiche indicative
+                  </span>
+                  <input
+                    className="field-input"
+                    name="period"
+                    placeholder="Es. primavera 2027"
+                  />
+                </label>
+              </div>
+            )}
+
             <label className="block">
-              <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">
-                {mode === "studio" ? "Nome e cognome" : "Nome artista / progetto"}
+              <span className="mb-2 block text-[12px] font-medium tracking-[0.04em] text-paper/55">
+                {mode === "demo"
+                  ? "Raccontaci il progetto"
+                  : "Raccontaci del progetto"}
               </span>
-              <input className="field-input" name="name" required placeholder={mode === "studio" ? "Il tuo nome" : "Artista o nome del progetto"} autoComplete="name" />
+              <textarea
+                className="field-input min-h-[120px] resize-y py-4"
+                name="message"
+                rows={4}
+                placeholder={
+                  mode === "demo"
+                    ? "Raccontaci il brano e la direzione che immagini..."
+                    : "A che punto è il progetto e che suono stai cercando..."
+                }
+              />
             </label>
-            <label className="block">
-              <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">Email</span>
-              <input className="field-input" name="email" type="email" required placeholder="nome@email.com" autoComplete="email" />
-            </label>
-          </div>
 
-          {mode === "studio" ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <label className="block">
-                <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">Di cosa hai bisogno</span>
-                <div className="relative">
-                  <select name="service" className="field-input appearance-none pr-8 cursor-pointer" defaultValue="recording">
-                    <option value="recording" className="bg-[#1B1917] text-paper">Registrazione</option>
-                    <option value="mix" className="bg-[#1B1917] text-paper">Mix</option>
-                    <option value="master" className="bg-[#1B1917] text-paper">Master</option>
-                    <option value="full" className="bg-[#1B1917] text-paper">Produzione completa</option>
-                  </select>
-                  <svg
-                    className="pointer-events-none absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 text-paper/35"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="m7 9 5 5 5-5" />
-                  </svg>
-                </div>
-              </label>
-              <label className="block">
-                <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">Periodo indicativo</span>
-                <input className="field-input" name="period" placeholder="Es. gennaio 2027" />
-              </label>
+            <div className="flex flex-col gap-6 pt-4 sm:flex-row sm:items-end sm:justify-between">
+              <p className="max-w-xs text-[12px] leading-relaxed text-paper/40">
+                Ascoltiamo ogni proposta personalmente e rispondiamo solo se
+                possiamo dare un contributo reale.
+              </p>
+              <button
+                type="submit"
+                className="inline-flex self-start items-center gap-3 rounded-full bg-[#F5EFE6] px-7 py-3.5 text-[14px] font-semibold text-[#161412] shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-px hover:bg-white sm:self-auto"
+              >
+                {mode === "demo" ? "Invia demo →" : "Invia richiesta →"}
+              </button>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <label className="block">
-                <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">Link privato (SoundCloud, Drive, Dropbox)</span>
-                <input className="field-input" name="demo" required placeholder="SoundCloud, Drive, Dropbox..." />
-              </label>
-              <label className="block">
-                <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">Genere / Riferimenti</span>
-                <input className="field-input" name="genre" placeholder="Es. indie pop, R&B, elettronica" />
-              </label>
-            </div>
-          )}
-
-          <label className="block">
-            <span className="block text-[12px] font-medium tracking-[0.04em] text-paper/55 mb-2">
-              {mode === "studio" ? "Raccontaci il progetto" : "Parlaci del brano o del progetto"}
-            </span>
-            <textarea
-              className="field-input min-h-[120px] resize-y py-4"
-              name="message"
-              rows={4}
-              placeholder={mode === "studio" ? "Cosa vuoi registrare, che suono cerchi, quali tempistiche hai..." : "Chi sei, cosa stai cercando, che direzione vuoi dare alla tua musica..."}
-            />
-          </label>
-
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 pt-4">
-            <p className="text-[12px] leading-relaxed text-paper/40 max-w-xs">
-              Si aprirà il tuo programma email: controlla il messaggio e premi Invia.
-            </p>
-            <button
-              type="submit"
-              className="self-start sm:self-auto inline-flex items-center gap-3 rounded-full bg-[#F5EFE6] px-7 py-3.5 text-[14px] font-semibold text-[#161412] transition-all duration-300 hover:bg-white hover:-translate-y-px shadow-[0_10px_24px_rgba(0,0,0,0.18)]"
-            >
-              Apri email
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
-          </div>
           </motion.div>
         </AnimatePresence>
-          {mailtoUrl && (
-            <p className="text-[13px] leading-relaxed text-paper/65" role="status">
-              Se non si è aperto il programma email,{" "}
-              <a
-                href={mailtoUrl}
-                className="text-paper underline underline-offset-4 hover:text-sea-light"
-              >
-                clicca qui per aprire il messaggio
-              </a>
-              .
-            </p>
-          )}
+        {mailtoUrl && (
+          <p className="text-[13px] leading-relaxed text-paper/65" role="status">
+            Se non si è aperto il programma email,{" "}
+            <a
+              href={mailtoUrl}
+              className="text-paper underline underline-offset-4 hover:text-sea-light"
+            >
+              clicca qui per aprire il messaggio
+            </a>
+            .
+          </p>
+        )}
       </form>
     </div>
   );
