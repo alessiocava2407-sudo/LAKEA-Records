@@ -86,6 +86,7 @@ export function FaderNav() {
   const dragRef = useRef(false);
   const isSnappingRef = useRef(false);
   const snappingTimerRef = useRef<number | null>(null);
+  const normalSnapTimerRef = useRef<number | null>(null);
   const frameRef = useRef<number | null>(null);
   const lastPointerRef = useRef({ y: 0, time: 0 });
   const pointerVelocityRef = useRef(0);
@@ -152,11 +153,44 @@ export function FaderNav() {
       frameRef.current = window.requestAnimationFrame(update);
     };
 
+    const scheduleNormalSnap = () => {
+      if (window.innerWidth < 1024 || dragRef.current || isSnappingRef.current) return;
+      if (normalSnapTimerRef.current !== null) {
+        window.clearTimeout(normalSnapTimerRef.current);
+      }
+      normalSnapTimerRef.current = window.setTimeout(() => {
+        if (dragRef.current || isSnappingRef.current) return;
+
+        const anchors = getAnchors();
+        let nearestIndex = 0;
+        let nearestDistance = Number.POSITIVE_INFINITY;
+        anchors.forEach((anchor, index) => {
+          const distance = Math.abs(window.scrollY - anchor);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = index;
+          }
+        });
+
+        if (nearestDistance > 12) {
+          const nextIndex = nearestIndex;
+          const position = DETENTS[nextIndex] * RAIL_HEIGHT;
+          setActiveIndex(nextIndex);
+          setCapPosition(position);
+          capMotion.set(position);
+          triggerImpulse(nextIndex);
+          scrollToSection(sections[nextIndex].id);
+        }
+      }, 180);
+    };
+
     update();
     window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("scroll", scheduleNormalSnap, { passive: true });
     window.addEventListener("resize", requestUpdate);
     return () => {
       window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("scroll", scheduleNormalSnap);
       window.removeEventListener("resize", requestUpdate);
       if (frameRef.current !== null) {
         window.cancelAnimationFrame(frameRef.current);
@@ -166,6 +200,9 @@ export function FaderNav() {
       }
       if (snappingTimerRef.current !== null) {
         window.clearTimeout(snappingTimerRef.current);
+      }
+      if (normalSnapTimerRef.current !== null) {
+        window.clearTimeout(normalSnapTimerRef.current);
       }
     };
   }, []);
