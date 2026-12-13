@@ -110,7 +110,7 @@ export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }
               <h3 className="font-serif text-[clamp(2rem,4vw,3.3rem)] leading-[0.95] text-paper">{active.title}</h3>
               <div className="mt-8 grid gap-6 sm:grid-cols-2">
                 <div>
-                  <p className="meta mb-2 text-[#8ECAD2]">FUOCO SONORO</p>
+                  <p className="meta mb-2 text-[#8ECAD2]">FOCUS SONORO</p>
                   <p className="text-[14px] leading-6 text-paper/70">{active.focus}</p>
                 </div>
                 <div>
