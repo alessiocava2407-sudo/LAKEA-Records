@@ -41,7 +41,7 @@ const founders = [
   {
     moniker: "Filo",
     name: "Filippo Caruso",
-    color: "#B5654B",
+    color: "#205C70",
     eyeColor: "#F5EFE6",
     seed: 4,
     instagram: "https://www.instagram.com/chiamamifilo/",
