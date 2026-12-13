@@ -9,6 +9,40 @@ import { StudioServices } from "@/components/StudioServices";
 import { MethodSteps } from "@/components/MethodSteps";
 import { LakeaBadge } from "@/components/LakeaBadge";
 import { IntroLoader } from "@/components/IntroLoader";
+import { LiveOrb } from "@/components/LiveOrb";
+
+const founders = [
+  {
+    moniker: "∆LE",
+    name: "Alessio Cavallaro",
+    color: "#2C6B7C",
+    blinkDelay: 0.4,
+    instagram: "https://www.instagram.com/prodd.ale",
+    handle: "@prodd.ale",
+  },
+  {
+    moniker: "seppia",
+    name: "Giuseppe Fragalà",
+    color: "#161412",
+    blinkDelay: 1.7,
+  },
+  {
+    moniker: "Ledian",
+    name: "Daniele Privitera",
+    color: "#4FA3B8",
+    blinkDelay: 2.9,
+    instagram: "https://www.instagram.com/iosonoledian/",
+    handle: "@iosonoledian",
+  },
+  {
+    moniker: "Filo",
+    name: "Filippo Caruso",
+    color: "#B5654B",
+    blinkDelay: 1.1,
+    instagram: "https://www.instagram.com/chiamamifilo/",
+    handle: "@chiamamifilo",
+  },
+];
 
 function SectionHeading({
   eyebrow,
@@ -273,6 +307,48 @@ export default function Home() {
                 <path d="M7 17L17 7M7 7h10v10" />
               </svg>
             </a>
+          </FadeIn>
+
+          <FadeIn className="mt-14 sm:mt-16">
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#161412]/60">
+              DIREZIONE ARTISTICA &amp; COLLETTIVO
+            </p>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {founders.map((founder) => (
+                <article
+                  key={founder.moniker}
+                  className="group flex min-h-56 flex-col rounded-[18px] border border-[#161412]/12 bg-[#EAE0D2]/45 p-6 transition-colors duration-300 hover:border-[#2C6B7C]/40"
+                >
+                  <div className="mb-6 flex justify-center">
+                    <LiveOrb
+                      color={founder.color}
+                      size={78}
+                      blinkDelay={founder.blinkDelay}
+                    />
+                  </div>
+                  <h3 className="font-serif text-[24px] leading-tight text-[#161412]">
+                    {founder.moniker}
+                  </h3>
+                  <p className="mt-2 text-[13px] text-[#161412]/70">
+                    {founder.name}
+                  </p>
+                  <div className="mt-auto pt-5 text-[12px] font-medium tracking-[0.02em]">
+                    {founder.instagram ? (
+                      <a
+                        href={founder.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#2C6B7C] transition-colors duration-300 hover:text-[#205C70]"
+                      >
+                        {founder.handle} ↗
+                      </a>
+                    ) : (
+                      <span className="text-[#161412]/45">LAKEA Collective</span>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
           </FadeIn>
         </div>
       </section>

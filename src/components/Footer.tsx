@@ -71,6 +71,9 @@ export function Footer() {
               Dal mare alla traccia
               <br />© 2026 LAKEA Records · Progetto artistico indipendente
             </p>
+            <p className="mt-4 text-[12px] leading-5 text-paper/45">
+              Direzione artistica: Alessio Cavallaro (∆LE), Giuseppe Fragalà (seppia), Daniele Privitera (Ledian), Filippo Caruso (Filo).
+            </p>
           </div>
         </div>
 
@@ -126,6 +129,9 @@ export function Footer() {
           dal collettivo LAKEA Records esclusivamente per ascoltare le proposte
           ricevute e rispondere alle richieste. Non vengono ceduti a terzi né
           utilizzati per l’invio di newsletter.
+        </p>
+        <p className="mt-5 border-t border-[#161412]/10 pt-5 text-[14px] leading-6 text-[#161412]/70">
+          Direzione artistica: Alessio Cavallaro (∆LE), Giuseppe Fragalà (seppia), Daniele Privitera (Ledian), Filippo Caruso (Filo).
         </p>
       </dialog>
     </footer>
