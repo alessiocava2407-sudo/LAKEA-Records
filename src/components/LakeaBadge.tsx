@@ -12,6 +12,7 @@ export function LakeaBadge() {
   const maskId = `lakea-badge-mask-${id}`;
   const filterId = `lakea-badge-filter-${id}`;
   const sheenId = `lakea-badge-sheen-${id}`;
+  const baseId = `lakea-badge-base-${id}`;
   const [matrix, setMatrix] = useState(identityMatrix);
   const [firstOverlayPosition, setFirstOverlayPosition] = useState(0);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -106,11 +107,15 @@ export function LakeaBadge() {
         aria-hidden="true"
       >
         <defs>
+          <linearGradient id={baseId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#2B2926" />
+            <stop offset="100%" stopColor="#1F1E1B" />
+          </linearGradient>
           <linearGradient id={sheenId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4FA3B8" stopOpacity="0.5" />
-            <stop offset="34%" stopColor="#F5EFE6" stopOpacity="0.24" />
-            <stop offset="66%" stopColor="#E6D5B8" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#2C6B7C" stopOpacity="0.52" />
+            <stop offset="0%" stopColor="#4FA3B8" stopOpacity="0.52" />
+            <stop offset="34%" stopColor="#F5EFE6" stopOpacity="0.3" />
+            <stop offset="66%" stopColor="#E6D5B8" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#4FA3B8" stopOpacity="0.46" />
           </linearGradient>
           <radialGradient
             id={`${sheenId}-radial`}
@@ -118,10 +123,10 @@ export function LakeaBadge() {
             cy="45%"
             r="68%"
           >
-            <stop offset="0%" stopColor="#F5EFE6" stopOpacity="0.52" />
-            <stop offset="28%" stopColor="#4FA3B8" stopOpacity="0.34" />
-            <stop offset="62%" stopColor="#E6D5B8" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#2C6B7C" stopOpacity="0" />
+            <stop offset="0%" stopColor="#F5EFE6" stopOpacity="0.72" />
+            <stop offset="28%" stopColor="#4FA3B8" stopOpacity="0.52" />
+            <stop offset="62%" stopColor="#E6D5B8" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#4FA3B8" stopOpacity="0" />
           </radialGradient>
           <filter
             id={filterId}
@@ -144,10 +149,14 @@ export function LakeaBadge() {
           width="284"
           height="99"
           rx="14"
-          fill="#181715"
-          stroke="rgba(245, 239, 230, 0.18)"
+          fill={`url(#${baseId})`}
+          stroke="rgba(245, 239, 230, 0.28)"
         />
-        <g mask={`url(#${maskId})`} style={{ mixBlendMode: "overlay" }}>
+        <g
+          mask={`url(#${maskId})`}
+          opacity="0.25"
+          style={{ mixBlendMode: "screen" }}
+        >
           <rect width="285" height="100" fill={`url(#${sheenId})`} opacity="0.4" />
           <ellipse
             cx={firstOverlayPosition * 2.85}
@@ -165,7 +174,16 @@ export function LakeaBadge() {
           height="94"
           rx="11"
           fill="none"
-          stroke="rgba(245, 239, 230, 0.08)"
+          stroke="rgba(79, 163, 184, 0.35)"
+        />
+        <rect
+          x="6"
+          y="6"
+          width="273"
+          height="88"
+          rx="8"
+          fill="none"
+          stroke="rgba(79, 163, 184, 0.35)"
         />
         <text
           x="84"
@@ -182,13 +200,13 @@ export function LakeaBadge() {
           y="65"
           fill="#F5EFE6"
           fontFamily="var(--font-fraunces), Georgia, serif"
-          fontSize="16"
+          fontSize="14.5"
         >
           Ascoltiamo nuove demo <tspan fill="#8ECAD2">→</tspan>
         </text>
       </svg>
       <LakeaIcon
-        className="pointer-events-none absolute left-[18px] top-1/2 z-10 w-[48px] -translate-y-1/2 text-[#F5EFE6]"
+        className="pointer-events-none absolute left-[18px] top-1/2 z-10 w-[48px] -translate-y-1/2 text-[#F5EFE6] opacity-100"
         stroke="currentColor"
         strokeWidth="2.2"
       />

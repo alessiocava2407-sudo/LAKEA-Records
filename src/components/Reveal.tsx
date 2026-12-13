@@ -23,6 +23,7 @@ export function Reveal({ children, className, delay = 0, y = 40, as = "div" }: P
         style={{ display: "block" }}
       >
         <motion.span
+          className={as === "h1" || as === "h2" ? "pb-[0.18em] -mb-[0.18em]" : undefined}
           style={{ display: "inline-block", willChange: "transform, opacity" }}
           initial={reduce ? false : { y, opacity: 0 }}
           animate={inView ? { y: 0, opacity: 1 } : reduce ? { y: 0, opacity: 1 } : { y, opacity: 0 }}
@@ -51,7 +52,7 @@ export function MaskedLines({
       {lines.map((line, index) => (
         <span key={index} className="block overflow-hidden pb-[0.08em]">
           <motion.span
-            className="block"
+            className="block pb-[0.18em] -mb-[0.18em]"
             initial={reduce ? false : { y: "110%" }}
             animate={inView || reduce ? { y: 0 } : { y: "110%" }}
             transition={{

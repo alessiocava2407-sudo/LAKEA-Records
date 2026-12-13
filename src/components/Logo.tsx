@@ -190,7 +190,7 @@ type LakeaIconProps = {
   strokeWidth?: number | string;
 };
 
-export function LakeaIcon({ className, stroke = "currentColor", strokeWidth = "2.2" }: LakeaIconProps) {
+export function LakeaIcon({ className, stroke = "currentColor", strokeWidth = 2.2 }: LakeaIconProps) {
   return (
     <svg
       viewBox="350 700 2300 1500"

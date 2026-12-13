@@ -50,7 +50,7 @@ export default function Home() {
               </FadeIn>
 
               <MaskedLines
-                className="serif-title max-w-[760px] text-[clamp(3.2rem,7.2vw,5.8rem)]"
+                className="serif-title leading-[1.08] max-w-[760px] text-[clamp(3.2rem,7.2vw,5.8rem)]"
                 lines={[
                   <>La musica ha bisogno di</>,
                   <><em className="italic text-[#2C6B7C]">aria</em> e di mani.</>,
@@ -117,10 +117,10 @@ export default function Home() {
                 eyebrow="Il manifesto"
                 title={
                   <>
-                    <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
+                    <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
                       <span className="block">Un&apos;etichetta nata</span>
                     </Reveal>
-                    <Reveal as="h2" delay={0.06} className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
+                    <Reveal as="h2" delay={0.06} className="serif-title leading-[1.08] text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
                       <span className="block">dentro lo <em className="text-sea">studio</em>.</span>
                     </Reveal>
                   </>
@@ -182,7 +182,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 py-20 sm:py-24 lg:py-28">
           <div className="mb-12 sm:mb-14 max-w-3xl">
             <p className="eyebrow mb-5 text-paper/55">Il suono / Produzioni</p>
-            <Reveal as="h2" className="serif-title text-[clamp(2.8rem,6vw,5.2rem)] text-paper">
+            <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.8rem,6vw,5.2rem)] text-paper">
               <span className="block">Il suono prima di</span>
               <span className="block"><em className="italic text-[#4FA3B8]">tutto.</em></span>
             </Reveal>
@@ -205,7 +205,7 @@ export default function Home() {
               <SectionHeading
                 eyebrow="Lo studio"
                 title={
-                  <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
+                  <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
                     <span className="block">Dove prende forma il</span>
                     <span className="block"><em className="italic text-[#2C6B7C]">suono.</em></span>
                   </Reveal>
@@ -246,7 +246,7 @@ export default function Home() {
               <SectionHeading
                 eyebrow="Il metodo"
                 title={
-                  <Reveal as="h2" className="serif-title text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
+                  <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
                     <span className="block">Un percorso chiaro, senza</span>
                     <span className="block"><em className="italic text-[#2C6B7C]">rumore.</em></span>
                   </Reveal>
@@ -284,10 +284,10 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
               <p className="eyebrow text-paper/75 mb-5">Contatti</p>
-              <Reveal as="h2" className="serif-title text-[clamp(2.8rem,6vw,5rem)] max-w-[620px] text-paper">
+              <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.8rem,6vw,5rem)] max-w-[620px] text-paper">
                 <span className="block">Portiamo la tua musica</span>
               </Reveal>
-              <Reveal as="h2" delay={0.06} className="serif-title text-[clamp(2.8rem,6vw,5rem)] max-w-[620px] text-paper">
+              <Reveal as="h2" delay={0.06} className="serif-title leading-[1.08] text-[clamp(2.8rem,6vw,5rem)] max-w-[620px] text-paper">
                 <span className="block">nel <em className="text-[#F5EFE6]">mondo</em>.</span>
               </Reveal>
 

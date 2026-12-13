@@ -87,7 +87,7 @@ img, svg { display: block; }
   font-family: var(--font-fraunces), Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.025em;
-  line-height: 0.95;
+  line-height: 1.08;
 }
 em { font-style: normal; }
 .serif-title em.italic { font-style: italic; }
