@@ -1,53 +1,12 @@
 import { Navbar } from "@/components/Navbar";
 import { ContactForm } from "@/components/ContactForm";
 import { ProductionShowcase } from "@/components/ProductionShowcase";
-import { Reveal, FadeIn } from "@/components/Reveal";
+import { Reveal, FadeIn, MaskedLines } from "@/components/Reveal";
 import { LakeaIcon, LakeaLogo } from "@/components/Logo";
-
-const services = [
-  {
-    num: "01",
-    title: "Registrazione",
-    desc: "Voci, strumenti e take dal vivo: scegliamo microfoni e ambiente in funzione della performance, non il contrario.",
-    note: "Ripresa e vocal production",
-  },
-  {
-    num: "02",
-    title: "Mix",
-    desc: "Costruiamo profondità e movimento, tenendo insieme ogni elemento senza perdere l’intenzione della traccia.",
-    note: "Equilibrio e dinamica",
-  },
-  {
-    num: "03",
-    title: "Master",
-    desc: "Finitura e controllo: il brano mantiene impatto e dettaglio tra cuffie, streaming e impianti più grandi.",
-    note: "Pronto per la release",
-  },
-  {
-    num: "04",
-    title: "Sviluppo e uscita",
-    desc: "Definiamo identità, materiali e calendario, poi accompagniamo la musica fino alla pubblicazione.",
-    note: "Direzione e distribuzione",
-  },
-];
-
-const steps = [
-  {
-    num: "01",
-    title: "Ascolto e direzione",
-    desc: "Ascoltiamo il materiale, fissiamo riferimenti e obiettivi e individuiamo il passo giusto per il progetto.",
-  },
-  {
-    num: "02",
-    title: "Produzione e cura sonora",
-    desc: "Costruiamo il suono con scelte condivise, revisioni chiare e attenzione alla performance.",
-  },
-  {
-    num: "03",
-    title: "Uscita e crescita",
-    desc: "Prepariamo distribuzione e materiali, così la release arriva al pubblico con una direzione precisa.",
-  },
-];
+import { ManifestoParallax } from "@/components/ManifestoParallax";
+import { StudioServices } from "@/components/StudioServices";
+import { MethodSteps } from "@/components/MethodSteps";
+import { LakeaBadge } from "@/components/LakeaBadge";
 
 function SectionHeading({
   eyebrow,
@@ -88,10 +47,13 @@ export default function Home() {
                 </div>
               </FadeIn>
 
-              <Reveal as="h1" className="serif-title text-[clamp(3.2rem,7.2vw,5.8rem)] max-w-[760px]">
-                <span className="block">La musica ha bisogno di</span>
-                <span className="block"><em className="italic text-[#2C6B7C]">aria</em> e di mani.</span>
-              </Reveal>
+              <MaskedLines
+                className="serif-title max-w-[760px] text-[clamp(3.2rem,7.2vw,5.8rem)]"
+                lines={[
+                  <>La musica ha bisogno di</>,
+                  <><em className="italic text-[#2C6B7C]">aria</em> e di mani.</>,
+                ]}
+              />
 
               <FadeIn delay={0.2} className="mt-7 max-w-[560px]">
                 <p className="text-[17px] sm:text-[19px] leading-8 text-ink/72">
@@ -145,8 +107,8 @@ export default function Home() {
 
       {/* MANIFESTO */}
       <section id="manifesto" className="bg-[#EAE0D2] text-ink relative overflow-hidden">
-        <div className="warm-glow bg-[#2C6B7C]/10 w-[360px] h-[360px] top-10 right-[8%]" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 py-20 sm:py-24 lg:py-28">
+        <ManifestoParallax />
+        <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
             <div className="lg:col-span-7">
               <SectionHeading
@@ -212,7 +174,7 @@ export default function Home() {
       </section>
 
       {/* IL SUONO */}
-      <section id="suono" className="bg-[#161412] text-paper relative overflow-hidden">
+      <section id="produzioni" className="bg-[#161412] text-paper relative overflow-hidden">
         <div className="warm-glow bg-[#2C6B7C]/20 w-[480px] h-[480px] -top-20 -left-20" aria-hidden="true" />
         <div className="warm-glow bg-[#8ECAD2]/12 w-[380px] h-[380px] bottom-0 right-[5%]" aria-hidden="true" />
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 py-20 sm:py-24 lg:py-28">
@@ -228,7 +190,7 @@ export default function Home() {
               </p>
             </FadeIn>
           </div>
-          <ProductionShowcase />
+          <ProductionShowcase catalogBadge={<LakeaBadge />} />
         </div>
       </section>
 
@@ -255,20 +217,7 @@ export default function Home() {
             </FadeIn>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {services.map((s, i) => (
-              <FadeIn key={s.num} delay={i * 0.06}>
-                <div className="h-full rounded-[26px] border border-[rgba(22,20,18,0.08)] bg-[#FBF7F1] p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(22,20,18,0.06)]">
-                  <div className="flex items-center justify-between gap-4 mb-8">
-                    <span className="meta text-sea/80">{s.num}</span>
-                    <span className="text-[12px] text-ink/40">{s.note}</span>
-                  </div>
-                  <h3 className="font-serif text-[34px] leading-none tracking-[-0.02em] text-ink mb-4">{s.title}</h3>
-                  <p className="text-[15px] leading-7 text-ink/65">{s.desc}</p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
+          <StudioServices />
         </div>
       </section>
 
@@ -309,27 +258,7 @@ export default function Home() {
             </FadeIn>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {steps.map((step, i) => (
-              <FadeIn key={step.num} delay={i * 0.08}>
-                  <div className="h-full rounded-[28px] bg-[#F6F0E6] border border-[rgba(22,20,18,0.07)] p-7 sm:p-8">
-                  <div className="flex items-start justify-between gap-4 mb-10">
-                    <span className="font-serif text-[64px] leading-none tracking-[-0.04em] text-ink/[0.08]">
-                      {step.num}
-                    </span>
-                    <span className="mt-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-sea/10 text-sea">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </span>
-                  </div>
-                  <p className="meta text-sea/80 mb-3">Passo {step.num}</p>
-                  <h3 className="font-serif text-[34px] leading-[0.95] tracking-[-0.02em] mb-4 text-ink">{step.title}</h3>
-                  <p className="text-[15px] leading-7 text-ink/65">{step.desc}</p>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
+          <MethodSteps />
 
           <FadeIn className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-[24px] bg-[#F6F0E6]/70 border border-[rgba(22,20,18,0.07)] px-7 py-6">
             <p className="text-[15px] leading-7 text-ink/65 max-w-2xl">
@@ -414,7 +343,7 @@ export default function Home() {
             <div className="lg:col-span-2 lg:col-start-7">
               <p className="text-[12px] font-semibold tracking-[0.16em] uppercase text-paper/40 mb-4">Esplora</p>
               <ul className="space-y-3 text-[14px] text-paper/72">
-                <li><a className="hover:text-[#8ECAD2] transition-colors" href="#suono">Produzioni</a></li>
+                <li><a className="hover:text-[#8ECAD2] transition-colors" href="#produzioni">Produzioni</a></li>
                 <li><a className="hover:text-[#8ECAD2] transition-colors" href="#studio">Studio</a></li>
                 <li><a className="hover:text-[#8ECAD2] transition-colors" href="#metodo">Metodo</a></li>
                 <li><a className="hover:text-[#8ECAD2] transition-colors" href="#contatti">Contatti</a></li>

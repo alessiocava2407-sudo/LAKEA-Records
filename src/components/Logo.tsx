@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
 
 type LakeaLogoProps = {
   className?: string;
@@ -14,6 +15,13 @@ type LakeaLogoProps = {
 export function LakeaLogo({ className, animate = false }: LakeaLogoProps) {
   const reduce = useReducedMotion();
   const shouldAnimate = animate && !reduce;
+  const logoRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: logoRef,
+    offset: ["start end", "end start"],
+  });
+  const wavesX = useTransform(scrollYProgress, [0, 1], [16, -16]);
+  const wavesY = useTransform(scrollYProgress, [0, 1], [-18, 18]);
 
   const islandAnim = shouldAnimate
     ? {
@@ -53,10 +61,11 @@ export function LakeaLogo({ className, animate = false }: LakeaLogoProps) {
   // Wordmark comes from "L A K E A.svg" placed with its own transform.
   // Gulls come from individual gabbiano_*.svg assets placed with LAKEA.svg transforms.
   return (
-    <svg
+    <div ref={logoRef} className={`relative aspect-square ${className ?? ""}`}>
+      <svg
       viewBox="0 0 3000 3000"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className="h-full w-full"
       aria-label="LAKEA Records logo"
       role="img"
       fill="currentColor"
@@ -74,7 +83,10 @@ export function LakeaLogo({ className, animate = false }: LakeaLogoProps) {
       </motion.g>
 
       {/* WAVES (separate for stagger) */}
-      <motion.g {...waveAnim(0.45)}>
+      <motion.g
+        {...waveAnim(0.45)}
+        style={shouldAnimate ? { x: wavesX, y: wavesY } : undefined}
+      >
         <g transform="matrix(0.24,0,0,0.24,1500,1500)">
           <g transform="matrix(1,0,0,1,-6250,-6250)">
             <g transform="matrix(0.416667,0,0,-0.416667,0,12500)">
@@ -136,7 +148,8 @@ export function LakeaLogo({ className, animate = false }: LakeaLogoProps) {
           <path d="M1394.965,1942.256L1389.739,1927.781C1388.13,1928.049 1383.44,1932.807 1375.667,1942.054C1367.893,1951.302 1364.007,1956.864 1364.007,1958.74C1364.007,1960.348 1369.502,1961.152 1380.491,1961.152C1389.069,1961.152 1394.429,1960.482 1396.574,1959.142C1397.646,1958.07 1398.182,1956.864 1398.182,1955.524C1398.182,1953.647 1397.11,1949.225 1394.965,1942.256ZM1370.842,1928.183C1381.295,1913.441 1387.862,1906.07 1390.543,1906.07C1395.904,1906.07 1401.264,1917.596 1406.625,1940.647C1407.429,1944.668 1410.244,1957.4 1415.069,1978.843C1417.749,1989.833 1419.089,1996.668 1419.089,1999.348C1419.089,2001.493 1417.615,2002.565 1414.667,2002.565L1413.862,2002.565C1409.574,2002.565 1406.089,1996.936 1403.409,1985.678C1400.728,1974.42 1398.986,1968.792 1398.182,1968.792C1397.914,1968.792 1397.78,1968.859 1397.78,1968.993C1397.78,1969.127 1397.646,1969.194 1397.378,1969.194C1394.965,1970.534 1387.728,1971.606 1375.667,1972.41L1356.368,1974.018L1351.945,1985.678C1349.265,1993.183 1346.584,1998.276 1343.904,2000.956C1342.027,2002.833 1340.754,2003.704 1340.084,2003.57C1339.414,2003.436 1338.275,2002.431 1336.667,2000.554C1335.862,1999.482 1335.46,1998.276 1335.46,1996.936C1335.46,1993.987 1338.409,1986.08 1344.306,1973.214C1351.811,1957.936 1360.656,1942.926 1370.842,1928.183Z" />
         </g>
       </motion.g>
-    </svg>
+      </svg>
+    </div>
   );
 }
 

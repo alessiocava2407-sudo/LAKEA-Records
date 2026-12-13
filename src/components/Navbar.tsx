@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { LakeaIcon } from "./Logo";
 const links = [
-  { href: "#suono", label: "Produzioni" },
+  { href: "#produzioni", label: "Produzioni" },
   { href: "#studio", label: "Studio" },
   { href: "#metodo", label: "Metodo" },
 ];
