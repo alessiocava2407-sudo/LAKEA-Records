@@ -73,7 +73,56 @@ export function Footer() {
             </p>
             <p className="mt-4 text-[12px] leading-5 text-paper/45">
               Direzione artistica:
-              Alessio Cavallaro (∆LE), Giuseppe Fragalà (seppia), Daniele Privitera (Ledian), Filippo Caruso (Filo).
+              <span className="mt-1 block">
+                <span className="group relative block w-fit">
+                  <button type="button" aria-describedby="profile-alessio" className="transition-colors hover:text-paper">
+                    Alessio Cavallaro (∆LE)
+                  </button>
+                  <span
+                    id="profile-alessio"
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-[220px] rounded-xl border border-paper/10 bg-[#2A2723] px-4 py-3 text-[12px] leading-5 text-paper/80 opacity-0 shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                  >
+                    Producer
+                  </span>
+                </span>
+                <span className="group relative block w-fit">
+                  <button type="button" aria-describedby="profile-giuseppe" className="transition-colors hover:text-paper">
+                    Giuseppe Fragalà (seppia)
+                  </button>
+                  <span
+                    id="profile-giuseppe"
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-[220px] rounded-xl border border-paper/10 bg-[#2A2723] px-4 py-3 text-[12px] leading-5 text-paper/80 opacity-0 shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                  >
+                    Cantante e producer
+                  </span>
+                </span>
+                <span className="group relative block w-fit">
+                  <button type="button" aria-describedby="profile-ledian" className="transition-colors hover:text-paper">
+                    Daniele Privitera (Ledian)
+                  </button>
+                  <span
+                    id="profile-ledian"
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-[220px] rounded-xl border border-paper/10 bg-[#2A2723] px-4 py-3 text-[12px] leading-5 text-paper/80 opacity-0 shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                  >
+                    Cantante e autore dei testi
+                  </span>
+                </span>
+                <span className="group relative block w-fit">
+                  <button type="button" aria-describedby="profile-filo" className="transition-colors hover:text-paper">
+                    Filippo Caruso (Filo).
+                  </button>
+                  <span
+                    id="profile-filo"
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-[220px] rounded-xl border border-paper/10 bg-[#2A2723] px-4 py-3 text-[12px] leading-5 text-paper/80 opacity-0 shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                  >
+                    Cantante e autore dei testi
+                  </span>
+                </span>
+              </span>
             </p>
           </div>
         </div>

@@ -88,7 +88,37 @@ export function ContactForm() {
   const content = modeContent[mode];
 
   return (
-    <div className="contact-form rounded-[32px] border border-[rgba(245,239,230,0.08)] bg-[#1B1917] p-6 text-paper shadow-[0_20px_60px_rgba(0,0,0,0.18)] sm:p-8 lg:p-10">
+    <div className="contact-form relative rounded-[32px] border border-[rgba(245,239,230,0.08)] bg-[#1B1917] p-6 text-paper shadow-[0_20px_60px_rgba(0,0,0,0.18)] sm:p-8 lg:p-10">
+      <div
+        className="absolute right-5 top-5 z-20 flex rounded-full border border-[rgba(245,239,230,0.18)] bg-[#161412]/60 p-1 sm:right-7 sm:top-7"
+        role="tablist"
+        aria-label="Selettore rapido tipo di richiesta"
+      >
+        {(
+          [
+            ["demo", "A", "Invia una demo"],
+            ["production", "B", "Produzione & Mix"],
+          ] as const
+        ).map(([tabMode, letter, label]) => (
+          <button
+            key={tabMode}
+            type="button"
+            role="tab"
+            aria-label={label}
+            title={label}
+            aria-selected={mode === tabMode}
+            onClick={() => changeMode(tabMode)}
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold transition-colors ${
+              mode === tabMode
+                ? "bg-[#F5EFE6] text-[#161412]"
+                : "text-paper/55 hover:text-paper"
+            }`}
+          >
+            {letter}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-8">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
