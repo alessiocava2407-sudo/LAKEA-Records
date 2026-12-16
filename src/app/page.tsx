@@ -7,7 +7,7 @@ import { Reveal, FadeIn, MaskedLines } from "@/components/Reveal";
 import { LakeaFullLogo, LakeaIsland } from "@/components/Logo";
 import { ManifestoParallax } from "@/components/ManifestoParallax";
 import { StudioServices } from "@/components/StudioServices";
-import { MethodSteps } from "@/components/MethodSteps";
+import { MethodScrollSection, MethodSteps } from "@/components/MethodSteps";
 import { LakeaBadge } from "@/components/LakeaBadge";
 import { IntroLoader } from "@/components/IntroLoader";
 import { LiveOrb } from "@/components/LiveOrb";
@@ -270,48 +270,46 @@ export default function Home() {
       </section>
 
       {/* METODO */}
-      <section id="metodo" className="bg-[#EAE0D2] text-ink relative overflow-clip">
-        <div className="warm-glow bg-[#2C6B7C]/8 w-[340px] h-[340px] bottom-0 left-[10%]" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-12 sm:mb-14">
-            <div className="lg:col-span-7">
-              <SectionHeading
-                eyebrow="Il metodo"
-                title={
-                  <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.4rem,5.5vw,4.6rem)] max-w-[820px]">
-                    <span className="block">Un percorso chiaro, senza</span>
-                    <span className="block"><em className="italic text-[#2C6B7C]">rumore.</em></span>
-                  </Reveal>
-                }
-              />
-            </div>
-            <FadeIn delay={0.15} className="lg:col-span-4 lg:col-start-9">
-              <p className="text-[17px] leading-8 text-ink/68 max-w-sm">
-                Un metodo leggibile, con obiettivi e passaggi definiti. Così ogni decisione porta il brano più vicino alla sua forma finale.
-              </p>
-            </FadeIn>
+      <MethodScrollSection>
+        <div className="mb-12 grid grid-cols-1 items-end gap-10 sm:mb-14 lg:mb-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="eyebrow mb-5 text-[#7A6A5E]">Il metodo</p>
+            <Reveal as="h2" className="serif-title max-w-[820px] leading-[1.08] text-[clamp(2.4rem,5.5vw,4.6rem)]">
+              <span className="block">Un percorso chiaro, senza</span>
+              <span className="block"><em className="italic text-[#2C6B7C]">rumore.</em></span>
+            </Reveal>
           </div>
-
-          <MethodSteps />
-
-          <FadeIn className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-[24px] bg-[#F6F0E6]/70 border border-[rgba(22,20,18,0.07)] px-7 py-6">
-            <p className="text-[15px] leading-7 text-ink/65 max-w-2xl">
-              Portiamo la tua musica sulle piattaforme con una strategia su misura, dal primo provino all’uscita ufficiale.
+          <FadeIn delay={0.15} className="lg:col-span-4 lg:col-start-9">
+            <p className="max-w-sm text-[17px] leading-8 text-ink/68">
+              Un metodo leggibile, con obiettivi e passaggi definiti. Così ogni decisione porta il brano più vicino alla sua forma finale.
             </p>
-            <a href="#contatti" className="inline-flex items-center gap-2 text-[14px] font-semibold text-sea hover:text-[#205C70] transition-colors whitespace-nowrap">
-              Inizia da qui
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <path d="M7 17L17 7M7 7h10v10" />
-              </svg>
-            </a>
           </FadeIn>
+        </div>
 
-          <div id="collettivo" className="mt-14 sm:mt-16 scroll-mt-24">
-            <FadeIn>
-              <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#161412]/60">
-                DIREZIONE ARTISTICA &amp; COLLETTIVO
-              </p>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-8 sm:mb-10 lg:mb-0">
+          <MethodSteps />
+        </div>
+
+        <FadeIn className="mt-10 flex flex-col justify-between gap-6 rounded-[24px] border border-[rgba(22,20,18,0.07)] bg-[#F6F0E6]/70 px-7 py-6 sm:flex-row sm:items-center lg:mt-4 lg:py-4">
+          <p className="max-w-2xl text-[15px] leading-7 text-ink/65">
+            Portiamo la tua musica sulle piattaforme con una strategia su misura, dal primo provino all’uscita ufficiale.
+          </p>
+          <a href="#contatti" className="inline-flex items-center gap-2 whitespace-nowrap text-[14px] font-semibold text-sea transition-colors hover:text-[#205C70]">
+            Inizia da qui
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </a>
+        </FadeIn>
+      </MethodScrollSection>
+
+      <section id="collettivo" className="relative overflow-clip bg-[#EAE0D2] text-ink scroll-mt-24">
+        <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24 lg:pr-20">
+          <FadeIn>
+            <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#161412]/60">
+              DIREZIONE ARTISTICA &amp; COLLETTIVO
+            </p>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {founders.map((founder) => (
                 <article
                   key={founder.moniker}
@@ -347,9 +345,8 @@ export default function Home() {
                   </div>
                 </article>
               ))}
-              </div>
-            </FadeIn>
-          </div>
+            </div>
+          </FadeIn>
         </div>
       </section>
 
