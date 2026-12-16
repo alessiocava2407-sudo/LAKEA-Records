@@ -210,7 +210,7 @@ export function Navbar() {
             <motion.div
               animate={{ opacity: showContent ? 1 : 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.18, delay: showContent ? 0.08 : 0 }}
-              className="grid h-[64px] w-[calc(100vw-24px)] max-w-[1400px] shrink-0 grid-cols-[1fr_auto_1fr] items-center sm:w-[calc(100vw-40px)]"
+              className="grid h-[64px] w-[calc(100vw-24px)] max-w-[1400px] shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4 sm:w-[calc(100vw-40px)] sm:px-6 sm:pr-8"
             >
               <a href="#top" className="flex items-center text-ink" aria-label="LAKEA home">
                 <LakeaIsland className="h-auto w-11 text-[#161412] opacity-100" stroke="currentColor" strokeWidth="2.2" />
