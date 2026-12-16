@@ -218,25 +218,7 @@ export default function Home() {
       </section>
 
       {/* IL SUONO */}
-      <section className="bg-[#161412] text-paper relative overflow-hidden">
-        <div className="warm-glow bg-[#2C6B7C]/20 w-[480px] h-[480px] -top-20 -left-20" aria-hidden="true" />
-        <div className="warm-glow bg-[#8ECAD2]/12 w-[380px] h-[380px] bottom-0 right-[5%]" aria-hidden="true" />
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
-          <div className="mb-12 sm:mb-14 max-w-3xl">
-            <p className="eyebrow mb-5 text-paper/55">Il suono / Produzioni</p>
-            <Reveal as="h2" className="serif-title leading-[1.08] text-[clamp(2.8rem,6vw,5.2rem)] text-paper">
-              <span className="block">Il suono prima di</span>
-              <span className="block"><em className="italic text-[#4FA3B8]">tutto.</em></span>
-            </Reveal>
-            <FadeIn delay={0.12} className="mt-6 max-w-xl">
-              <p className="text-[16px] sm:text-[18px] leading-8 text-paper/65">
-                Tre direzioni sonore nate tra le nostre stanze.
-              </p>
-            </FadeIn>
-          </div>
-          <ProductionShowcase catalogBadge={<LakeaBadge />} />
-        </div>
-      </section>
+      <ProductionShowcase catalogBadge={<LakeaBadge />} />
 
       <CatalogSection />
 
@@ -246,7 +228,7 @@ export default function Home() {
         className="bg-[#F5EFE6] text-ink relative overflow-hidden"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 55% 60% at 100% 25%, rgba(142, 202, 210, 0.24) 0%, rgba(142, 202, 210, 0.14) 38%, rgba(142, 202, 210, 0.05) 70%, transparent 100%)",
+            "radial-gradient(ellipse 55% 42% at 100% 55%, rgba(142, 202, 210, 0.22) 0%, rgba(142, 202, 210, 0.14) 38%, rgba(142, 202, 210, 0.05) 70%, transparent 100%)",
         }}
       >
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">

@@ -266,6 +266,7 @@ export function PortableCdPlayer({
   const open = lidOpen ?? internalOpen;
   const [pressed, setPressed] = React.useState<string | null>(null);
   const [flash, setFlash] = React.useState<string | null>(null);
+  const [availabilityTapeVisible, setAvailabilityTapeVisible] = React.useState(false);
   const [fit, setFit] = React.useState(1);
 
   /* ------------------------------- refs ------------------------------ */
@@ -283,6 +284,7 @@ export function PortableCdPlayer({
   const visibleRef = React.useRef(true);
   const flashTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const availabilityTapeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const live = React.useRef({
     mode,
@@ -310,6 +312,26 @@ export function PortableCdPlayer({
     setFlash(text);
     if (flashTimer.current) clearTimeout(flashTimer.current);
     flashTimer.current = setTimeout(() => setFlash(null), ms);
+  }, []);
+  const showAvailabilityTape = React.useCallback((autoHide = false) => {
+    setAvailabilityTapeVisible(true);
+    if (availabilityTapeTimer.current) {
+      clearTimeout(availabilityTapeTimer.current);
+      availabilityTapeTimer.current = null;
+    }
+    if (autoHide) {
+      availabilityTapeTimer.current = setTimeout(() => {
+        setAvailabilityTapeVisible(false);
+        availabilityTapeTimer.current = null;
+      }, 1800);
+    }
+  }, []);
+  const hideAvailabilityTape = React.useCallback(() => {
+    setAvailabilityTapeVisible(false);
+    if (availabilityTapeTimer.current) {
+      clearTimeout(availabilityTapeTimer.current);
+      availabilityTapeTimer.current = null;
+    }
   }, []);
 
   const placeSled = React.useCallback((t: number, e: number) => {
@@ -386,7 +408,9 @@ export function PortableCdPlayer({
     placeSled(0, 0);
     return () => {
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-      [flashTimer, pressTimer].forEach((r) => r.current && clearTimeout(r.current));
+      [flashTimer, pressTimer, availabilityTapeTimer].forEach(
+        (timer) => timer.current && clearTimeout(timer.current),
+      );
     };
   }, [placeSled]);
 
@@ -911,7 +935,24 @@ export function PortableCdPlayer({
                 }
                 aria-disabled={!playbackEnabled}
                 aria-pressed={playing}
-                onClick={togglePlay}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse" && !playbackEnabled) {
+                    showAvailabilityTape();
+                  }
+                }}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === "mouse" && !playbackEnabled) {
+                    hideAvailabilityTape();
+                  }
+                }}
+                onFocus={() => {
+                  if (!playbackEnabled) showAvailabilityTape();
+                }}
+                onBlur={hideAvailabilityTape}
+                onClick={() => {
+                  if (!playbackEnabled) showAvailabilityTape(true);
+                  togglePlay();
+                }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
@@ -925,7 +966,7 @@ export function PortableCdPlayer({
                   width: R_DISC * 2,
                   height: R_DISC * 2,
                   borderRadius: "50%",
-                  cursor: playbackEnabled ? "pointer" : "not-allowed",
+                  cursor: "pointer",
                   outline: "none",
                   transform: `translateZ(${DISC_Z}px) rotateZ(0deg)`,
                 }}
@@ -1352,8 +1393,27 @@ export function PortableCdPlayer({
                 tabIndex={0}
                 aria-label={k.label}
                 aria-disabled={k.id === "play" && !playbackEnabled}
+                onPointerEnter={(event) => {
+                  if (k.id === "play" && !playbackEnabled && event.pointerType === "mouse") {
+                    showAvailabilityTape();
+                  }
+                }}
+                onPointerLeave={(event) => {
+                  if (k.id === "play" && !playbackEnabled && event.pointerType === "mouse") {
+                    hideAvailabilityTape();
+                  }
+                }}
+                onFocus={() => {
+                  if (k.id === "play" && !playbackEnabled) showAvailabilityTape();
+                }}
+                onBlur={() => {
+                  if (k.id === "play" && !playbackEnabled) hideAvailabilityTape();
+                }}
                 onClick={() => {
                   press(k.id);
+                  if (k.id === "play" && !playbackEnabled) {
+                    showAvailabilityTape(true);
+                  }
                   runKeyAction(k.id);
                 }}
                 onKeyDown={(event) => {
@@ -1369,7 +1429,7 @@ export function PortableCdPlayer({
                   top: k.y,
                   width: KEY_W,
                   height: KEY_H,
-                  cursor: k.id === "play" && !playbackEnabled ? "not-allowed" : "pointer",
+                  cursor: "pointer",
                   outline: "none",
                   transform: `translateZ(${z}px)`,
                   transition: "transform 90ms ease-out",
@@ -1401,6 +1461,37 @@ export function PortableCdPlayer({
               </div>
             );
           })}
+          {!playbackEnabled && showDisc && (
+            <div
+              aria-hidden="true"
+              className="font-console-tape"
+              style={{
+                ...P3D,
+                left: KEY_X - 48,
+                top: 253,
+                width: 194,
+                padding: "5px 9px 6px",
+                color: "#161412",
+                textAlign: "center",
+                fontSize: 17,
+                lineHeight: 1.05,
+                whiteSpace: "nowrap",
+                background: "linear-gradient(115deg, #FBF8F1, #EFE6D5)",
+                clipPath:
+                  "polygon(0 5%, 8% 0, 17% 4%, 27% 0, 37% 4%, 47% 0, 57% 4%, 67% 0, 77% 4%, 87% 0, 100% 5%, 98% 95%, 89% 100%, 79% 96%, 69% 100%, 59% 96%, 49% 100%, 39% 96%, 29% 100%, 19% 96%, 9% 100%, 2% 95%)",
+                boxShadow: "0 3px 8px rgba(22, 20, 18, 0.24)",
+                opacity: availabilityTapeVisible ? 1 : 0,
+                visibility: availabilityTapeVisible ? "visible" : "hidden",
+                transform: `translateZ(${H + 8}px) rotateZ(-1.6deg) scale(${availabilityTapeVisible ? 1 : 0.94}) translateY(${availabilityTapeVisible ? 0 : 4}px)`,
+                transformOrigin: "center center",
+                transition: "opacity 180ms ease, transform 180ms ease, visibility 180ms",
+                pointerEvents: "none",
+                zIndex: 20,
+              }}
+            >
+              riproducibile dal {availableFrom ?? "18/12"}
+            </div>
+          )}
 
           {/* ---------------- volume dial ---------------- */}
           <div

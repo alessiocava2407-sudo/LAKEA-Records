@@ -7,6 +7,7 @@ import { motion, useMotionValue, useSpring } from "motion/react";
 const sections = [
   { id: "top", label: "INTRO", db: "0 dB" },
   { id: "produzioni", label: "PRODUZIONI", db: "-6 dB" },
+  { id: "catalogo", label: "CATALOGO", db: "-3 dB" },
   { id: "studio", label: "STUDIO", db: "-12 dB" },
   { id: "metodo", label: "METODO", db: "-18 dB" },
   { id: "collettivo", label: "COLLETTIVO", db: "-24 dB" },
@@ -14,7 +15,7 @@ const sections = [
 ] as const;
 
 const RAIL_HEIGHT = 300;
-const DETENTS = [0, 0.2, 0.4, 0.6, 0.8, 1] as const;
+const DETENTS = [0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 1] as const;
 
 function FaderCap({
   dragging,
@@ -125,6 +126,21 @@ export function FaderNav() {
           nearestIndex = index;
         }
       });
+
+      const productionIndex = sections.findIndex(
+        ({ id }) => id === "produzioni",
+      );
+      const productionSection = document.getElementById("produzioni");
+      if (productionIndex >= 0 && productionSection) {
+        const productionEnd =
+          productionSection.getBoundingClientRect().bottom + scrollPosition;
+        if (
+          scrollPosition >= anchors[productionIndex] &&
+          scrollPosition < productionEnd
+        ) {
+          nearestIndex = productionIndex;
+        }
+      }
 
       let progress = 0;
       for (let index = 0; index < anchors.length - 1; index += 1) {
@@ -322,7 +338,9 @@ export function FaderNav() {
   const liveSection =
     hoveredIndex !== null
       ? `${sections[hoveredIndex].label} · ${sections[hoveredIndex].db}`
-      : `${sections[activeIndex].label} · ${liveDb}`;
+      : `${sections[activeIndex].label} · ${
+          dragging ? liveDb : sections[activeIndex].db
+        }`;
 
   return (
     <nav
