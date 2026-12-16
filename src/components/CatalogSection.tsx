@@ -152,8 +152,12 @@ export function CatalogSection() {
   };
 
   return (
-    <section id="catalogo" className="relative bg-[#F5EFE6] text-[#161412]">
-      <div className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 sm:py-24 lg:px-10 lg:py-28 lg:pr-20">
+    <section id="catalogo" className="relative isolate bg-[#F5EFE6] text-[#161412]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-36 z-0 h-36 bg-gradient-to-b from-transparent to-[#F5EFE6]"
+      />
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 py-20 sm:px-8 sm:py-24 lg:px-10 lg:py-28 lg:pr-20">
         <div className="mb-10 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="eyebrow mb-5 text-[#2C6B7C]">Label / Release 001</p>
