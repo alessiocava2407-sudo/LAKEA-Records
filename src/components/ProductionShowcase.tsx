@@ -78,7 +78,7 @@ export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }
     <section
       id="produzioni"
       ref={sectionRef}
-      className="relative bg-[#161412] text-paper lg:h-[300vh]"
+      className="relative bg-[#161412] text-paper lg:h-[185vh]"
     >
       <div className="relative lg:sticky lg:top-0 lg:flex lg:h-screen lg:min-h-screen lg:items-center">
         <div

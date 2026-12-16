@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PortableCdPlayer } from "@/components/PortableCdPlayer";
@@ -78,20 +78,33 @@ function ConsoleTapeTag({
 }
 
 export function CatalogSection() {
+  const playerContainerRef = useRef<HTMLDivElement>(null);
   const [activeCatalogNumber, setActiveCatalogNumber] = useState(
     CATALOG_RELEASES[0]?.catalogNumber ?? "",
   );
-  const [lidOpen, setLidOpen] = useState(true);
+  const [lidOpen, setLidOpen] = useState(false);
   const [activeArtist, setActiveArtist] = useState<number | null>(null);
+  const [futureTapeVisible, setFutureTapeVisible] = useState(false);
   const releaseTimerRef = useRef<number | null>(null);
+  const futureTapeTimerRef = useRef<number | null>(null);
+  const playerInView = useInView(playerContainerRef, { once: true, amount: 0.35 });
   const activeRelease =
     CATALOG_RELEASES.find((release) => release.catalogNumber === activeCatalogNumber) ??
     CATALOG_RELEASES[0];
+
+  useEffect(() => {
+    if (!playerInView) return;
+    const timer = window.setTimeout(() => setLidOpen(true), 180);
+    return () => window.clearTimeout(timer);
+  }, [playerInView]);
 
   useEffect(
     () => () => {
       if (releaseTimerRef.current !== null) {
         window.clearTimeout(releaseTimerRef.current);
+      }
+      if (futureTapeTimerRef.current !== null) {
+        window.clearTimeout(futureTapeTimerRef.current);
       }
     },
     [],
@@ -116,6 +129,28 @@ export function CatalogSection() {
     }, 360);
   };
 
+  const showFutureTape = (autoHide = false) => {
+    setFutureTapeVisible(true);
+    if (futureTapeTimerRef.current !== null) {
+      window.clearTimeout(futureTapeTimerRef.current);
+      futureTapeTimerRef.current = null;
+    }
+    if (autoHide) {
+      futureTapeTimerRef.current = window.setTimeout(() => {
+        setFutureTapeVisible(false);
+        futureTapeTimerRef.current = null;
+      }, 2200);
+    }
+  };
+
+  const hideFutureTape = () => {
+    setFutureTapeVisible(false);
+    if (futureTapeTimerRef.current !== null) {
+      window.clearTimeout(futureTapeTimerRef.current);
+      futureTapeTimerRef.current = null;
+    }
+  };
+
   return (
     <section id="catalogo" className="relative bg-[#F5EFE6] text-[#161412]">
       <div className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 sm:py-24 lg:px-10 lg:py-28 lg:pr-20">
@@ -132,7 +167,7 @@ export function CatalogSection() {
         </div>
 
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="min-w-0">
+          <div ref={playerContainerRef} className="min-w-0">
             <PortableCdPlayer
               discTitle={activeRelease.title}
               lidOpen={lidOpen}
@@ -277,24 +312,55 @@ export function CatalogSection() {
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  disabled
-                  className="flex cursor-not-allowed items-center gap-2 rounded-[8px] border border-dashed border-[#161412]/20 bg-[#EAE0D2]/35 p-2 text-left opacity-55"
-                  aria-label="LKA-002 in produzione"
-                >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[4px] border border-dashed border-[#161412]/20 font-mono text-[8px] text-[#161412]/45">
-                    LKA
-                  </span>
-                  <span className="min-w-[88px]">
-                    <span className="block font-mono text-[8px] tracking-[0.05em] text-[#161412]/55">
-                      LKA-002
+                <div className="relative">
+                  <button
+                    type="button"
+                    aria-disabled="true"
+                    aria-label="LKA-002 in produzione. La prossima potrebbe essere la tua."
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "mouse") showFutureTape();
+                    }}
+                    onPointerLeave={(event) => {
+                      if (event.pointerType === "mouse") hideFutureTape();
+                    }}
+                    onFocus={() => showFutureTape()}
+                    onBlur={hideFutureTape}
+                    onClick={() => showFutureTape(true)}
+                    className="flex cursor-pointer items-center gap-2 rounded-[8px] border border-dashed border-[#161412]/20 bg-[#EAE0D2]/35 p-2 text-left opacity-55"
+                  >
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[4px] border border-dashed border-[#161412]/20 font-mono text-[8px] text-[#161412]/45">
+                      LKA
                     </span>
-                    <span className="block font-mono text-[8px] leading-tight text-[#161412]/60">
-                      IN PRODUZIONE
+                    <span className="min-w-[88px]">
+                      <span className="block font-mono text-[8px] tracking-[0.05em] text-[#161412]/55">
+                        LKA-002
+                      </span>
+                      <span className="block font-mono text-[8px] leading-tight text-[#161412]/60">
+                        IN PRODUZIONE
+                      </span>
                     </span>
-                  </span>
-                </button>
+                  </button>
+                  <AnimatePresence>
+                    {futureTapeVisible && (
+                      <motion.span
+                        aria-hidden="true"
+                        initial={{ opacity: 0, y: 6, scale: 0.96, rotate: -1.6 }}
+                        animate={{ opacity: 1, y: 0, scale: 1, rotate: -1.6 }}
+                        exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="font-console-tape pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-[190px] max-w-[calc(100vw-2rem)] -translate-x-1/2 px-3 py-1.5 text-center text-[17px] leading-[1.05] text-[#161412] md:left-full md:top-1/2 md:ml-3 md:mt-0 md:-translate-y-1/2"
+                        style={{
+                          clipPath:
+                            "polygon(0 5%, 8% 0, 17% 4%, 27% 0, 37% 4%, 47% 0, 57% 4%, 67% 0, 77% 4%, 87% 0, 100% 5%, 98% 95%, 89% 100%, 79% 96%, 69% 100%, 59% 96%, 49% 100%, 39% 96%, 29% 100%, 19% 96%, 9% 100%, 2% 95%)",
+                          background: "linear-gradient(115deg, #FBF8F1, #EFE6D5)",
+                          boxShadow: "0 3px 8px rgba(22, 20, 18, 0.14)",
+                        }}
+                      >
+                        La prossima potrebbe essere la tua
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
           </div>
