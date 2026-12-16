@@ -91,6 +91,8 @@ export function FaderNav() {
   const lastPointerRef = useRef({ y: 0, time: 0 });
   const pointerVelocityRef = useRef(0);
   const impulseTimerRef = useRef<number | null>(null);
+  const activeIndexRef = useRef(0);
+  const capPositionStateRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [capPosition, setCapPosition] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -157,9 +159,16 @@ export function FaderNav() {
         }
       }
 
-      setActiveIndex(nearestIndex);
       const nextPosition = (progress / (sections.length - 1)) * RAIL_HEIGHT;
-      setCapPosition(nextPosition);
+      const sectionChanged = activeIndexRef.current !== nearestIndex;
+      if (sectionChanged) {
+        activeIndexRef.current = nearestIndex;
+        setActiveIndex(nearestIndex);
+      }
+      if (sectionChanged || Math.abs(nextPosition - capPositionStateRef.current) >= 8) {
+        capPositionStateRef.current = nextPosition;
+        setCapPosition(nextPosition);
+      }
       capMotion.set(nextPosition);
     };
 
@@ -204,6 +213,7 @@ export function FaderNav() {
 
   const triggerImpulse = (index: number) => {
     setImpulseIndex(index);
+    activeIndexRef.current = index;
     setActiveIndex(index);
     if (impulseTimerRef.current !== null) {
       window.clearTimeout(impulseTimerRef.current);
@@ -218,6 +228,8 @@ export function FaderNav() {
     const position = DETENTS[nextIndex] * RAIL_HEIGHT;
     setDragging(false);
     dragRef.current = false;
+    capPositionStateRef.current = position;
+    activeIndexRef.current = nextIndex;
     setActiveIndex(nextIndex);
     setCapPosition(position);
     capMotion.set(position);
@@ -257,6 +269,7 @@ export function FaderNav() {
     lastPointerRef.current = { y: event.clientY, time: now };
 
     const position = attractedRatio * RAIL_HEIGHT;
+    capPositionStateRef.current = position;
     setCapPosition(position);
     capMotion.set(position);
 
