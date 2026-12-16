@@ -139,7 +139,7 @@ const LID_INSET = 6;
 const LID_W = WB - LID_INSET * 2;
 const LID_L = CY + R_WELL + 12 - LID_INSET; // stops short of the LCD strip
 const LID_T = 6;
-const LID_OPEN_DEG = -104;
+const LID_OPEN_DEG = 110;
 
 const KEY_X = WB + 38;
 const KEY_W = 44;
@@ -157,11 +157,6 @@ const DEG_PER_SEC = 560; // disc spin at speed 1
 const TRACKS = [214, 187, 243, 168, 201, 232, 195, 179, 256, 210, 188, 224];
 const TOTAL = TRACKS.reduce((a, b) => a + b, 0);
 const STARTS = TRACKS.map((_, i) => TRACKS.slice(0, i).reduce((a, b) => a + b, 0));
-
-const fmt = (s: number) => {
-  const t = Math.max(0, Math.floor(s));
-  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-};
 
 /* ---------------------------------- pieces --------------------------------- */
 
@@ -258,13 +253,11 @@ export function PortableCdPlayer({
   /* ------------------------------ state ------------------------------ */
   const [mode, setMode] = React.useState<Mode>(autoPlay && !reduced && showDisc ? "play" : "stop");
   const [track, setTrack] = React.useState(0);
-  const [sec, setSec] = React.useState(0);
   const [volume, setVolume] = React.useState(18);
   const [internalOpen, setInternalOpen] = React.useState(lidOpen ?? true);
   const open = lidOpen ?? internalOpen;
   const [pressed, setPressed] = React.useState<string | null>(null);
   const [flash, setFlash] = React.useState<string | null>(null);
-  const [blink, setBlink] = React.useState(true);
   const [fit, setFit] = React.useState(1);
 
   /* ------------------------------- refs ------------------------------ */
@@ -318,7 +311,6 @@ export function PortableCdPlayer({
       }
 
       if (L.mode === "play" && omegaRef.current > 0.55) {
-        const before = Math.floor(elapsedRef.current);
         elapsedRef.current += dt;
         let t = L.track;
         if (elapsedRef.current >= TRACKS[t]) {
@@ -334,9 +326,6 @@ export function PortableCdPlayer({
             live.current.track = 0;
             setTrack(0);
           }
-          setSec(0);
-        } else if (Math.floor(elapsedRef.current) !== before) {
-          setSec(Math.floor(elapsedRef.current));
         }
         placeSled(t, elapsedRef.current);
       }
@@ -367,13 +356,6 @@ export function PortableCdPlayer({
     ensureLoop();
     live.current.onPlayingChange?.(mode === "play");
   }, [mode, ensureLoop]);
-
-  // Blink the LCD only while paused.
-  React.useEffect(() => {
-    if (mode !== "pause") return;
-    const id = setInterval(() => setBlink((b) => !b), 520);
-    return () => clearInterval(id);
-  }, [mode]);
 
   // Initialize the laser sled and release animation resources on unmount.
   React.useEffect(() => {
@@ -437,7 +419,6 @@ export function PortableCdPlayer({
       showFlash("NO DISC");
       return;
     }
-    setBlink(true);
     const next: Mode = live.current.mode === "play" ? "pause" : "play";
     live.current.mode = next;
     setMode(next);
@@ -450,7 +431,6 @@ export function PortableCdPlayer({
     elapsedRef.current = 0;
     live.current.track = t;
     setTrack(t);
-    setSec(0);
     placeSled(t, 0);
   };
 
@@ -460,7 +440,6 @@ export function PortableCdPlayer({
     elapsedRef.current = 0;
     live.current.track = t;
     setTrack(t);
-    setSec(0);
     placeSled(t, 0);
   };
 
@@ -548,16 +527,13 @@ export function PortableCdPlayer({
     big = flash;
   } else if (!showDisc) {
     big = open ? "OPEN" : "NO DISC";
-  } else if (mode === "stop") {
-    small = String(TRACKS.length).padStart(2, "0");
-    big = fmt(TOTAL);
   } else {
-    small = String(track + 1).padStart(2, "0");
-    big = blink ? fmt(sec) : "  :  ";
+    small = "DISC";
+    big = mode === "stop" ? "READY" : mode === "pause" ? "PAUSE" : "PLAY";
   }
 
   /* -------------------------- disc print text ------------------------ */
-  const ring = `${discTitle.toUpperCase()}  ·  ${brandName.toUpperCase()} DISC SYSTEM  ·  ${TRACKS.length} TRACKS  ·  ${fmt(TOTAL)}  ·  `;
+  const ring = `${discTitle.toUpperCase()}  ·  ${brandName.toUpperCase()} RECORDS  ·  STEREO  ·  `;
   const ringLen = 2 * Math.PI * R_DISC * 0.77;
 
   const knobAngle = -135 + (volume / 30) * 270;
@@ -992,7 +968,7 @@ export function PortableCdPlayer({
                     fill={alpha(ink, 0.55)}
                     style={{ font: "600 7px ui-monospace, monospace", letterSpacing: 1.5 }}
                   >
-                    STEREO · {String(TRACKS.length).padStart(2, "0")} TRK
+                    STEREO · 24-BIT
                   </text>
                 </svg>
                 {/* clamp hub */}
@@ -1191,7 +1167,7 @@ export function PortableCdPlayer({
                   whiteSpace: "pre",
                 }}
               >
-                {flash || !showDisc ? "8888888" : "88:88"}
+                {flash || !showDisc ? "" : "------"}
               </div>
               <div
                 style={{
@@ -1217,7 +1193,7 @@ export function PortableCdPlayer({
                   color: alpha(lcd, 0.45),
                 }}
               >
-                {flash || !showDisc ? "" : mode === "stop" ? "TOTAL" : "TRACK TIME"}
+                {flash || !showDisc ? "" : "SYSTEM STATUS"}
               </div>
             </div>
             {/* power LED */}
