@@ -14,6 +14,11 @@ const sections = [
   { id: "contatti", label: "CONTATTI", db: "-∞" },
 ] as const;
 
+const stickySections = [
+  { id: "produzioni", index: 1 },
+  { id: "metodo", index: 4 },
+] as const;
+
 const RAIL_HEIGHT = 300;
 const DETENTS = [0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 1] as const;
 
@@ -129,18 +134,16 @@ export function FaderNav() {
         }
       });
 
-      const productionIndex = sections.findIndex(
-        ({ id }) => id === "produzioni",
-      );
-      const productionSection = document.getElementById("produzioni");
-      if (productionIndex >= 0 && productionSection) {
-        const productionEnd =
-          productionSection.getBoundingClientRect().bottom + scrollPosition;
+      for (const stickySection of stickySections) {
+        const element = document.getElementById(stickySection.id);
+        if (!element) continue;
+        const sectionEnd = element.getBoundingClientRect().bottom + scrollPosition;
         if (
-          scrollPosition >= anchors[productionIndex] &&
-          scrollPosition < productionEnd
+          scrollPosition >= anchors[stickySection.index] &&
+          scrollPosition < sectionEnd
         ) {
-          nearestIndex = productionIndex;
+          nearestIndex = stickySection.index;
+          break;
         }
       }
 

@@ -270,7 +270,7 @@ export default function Home() {
       </section>
 
       {/* METODO */}
-      <section id="metodo" className="bg-[#EAE0D2] text-ink relative overflow-hidden">
+      <section id="metodo" className="bg-[#EAE0D2] text-ink relative overflow-clip">
         <div className="warm-glow bg-[#2C6B7C]/8 w-[340px] h-[340px] bottom-0 left-[10%]" aria-hidden="true" />
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-12 sm:mb-14">
