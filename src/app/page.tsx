@@ -2,6 +2,7 @@ import { Navbar } from "@/components/Navbar";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { ProductionShowcase } from "@/components/ProductionShowcase";
+import { CatalogSection } from "@/components/CatalogSection";
 import { Reveal, FadeIn, MaskedLines } from "@/components/Reveal";
 import { LakeaFullLogo, LakeaIsland } from "@/components/Logo";
 import { ManifestoParallax } from "@/components/ManifestoParallax";
@@ -217,7 +218,7 @@ export default function Home() {
       </section>
 
       {/* IL SUONO */}
-      <section id="produzioni" className="bg-[#161412] text-paper relative overflow-hidden">
+      <section className="bg-[#161412] text-paper relative overflow-hidden">
         <div className="warm-glow bg-[#2C6B7C]/20 w-[480px] h-[480px] -top-20 -left-20" aria-hidden="true" />
         <div className="warm-glow bg-[#8ECAD2]/12 w-[380px] h-[380px] bottom-0 right-[5%]" aria-hidden="true" />
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
@@ -236,6 +237,8 @@ export default function Home() {
           <ProductionShowcase catalogBadge={<LakeaBadge />} />
         </div>
       </section>
+
+      <CatalogSection />
 
       {/* STUDIO */}
       <section id="studio" className="bg-[#F5EFE6] text-ink relative overflow-hidden">

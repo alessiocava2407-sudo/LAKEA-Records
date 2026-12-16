@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -101,6 +102,10 @@ em { font-style: normal; }
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.04em;
+}
+
+.font-console-tape {
+  font-family: "Naomi's Hand", "Caveat", cursive;
 }
 
 :focus-visible {
