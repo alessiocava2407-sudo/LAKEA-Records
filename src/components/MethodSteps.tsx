@@ -60,11 +60,11 @@ export function MethodSteps() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 h-full rounded-[28px] border bg-[#F6F0E6] p-7 sm:p-8"
           >
-            <div className="mb-10 flex items-start justify-between gap-4">
-              <span className={`whitespace-nowrap font-serif text-[clamp(3rem,16vw,4rem)] leading-none tracking-[-0.055em] transition-colors duration-300 ${active === index ? "text-sea/35" : "text-ink/[0.08]"}`}>
+            <div className="mb-10 flex items-center justify-between gap-4">
+              <span className={`whitespace-nowrap font-mono text-xl font-medium leading-none tracking-[0.18em] transition-colors duration-300 sm:text-2xl ${active === index ? "text-sea" : "text-ink/25"}`}>
                 {step.channel}
               </span>
-              <span className={`mt-2 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 ${active === index ? "bg-sea text-paper" : "bg-sea/10 text-sea"}`}>
+              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 ${active === index ? "bg-sea text-paper" : "bg-sea/10 text-sea"}`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>

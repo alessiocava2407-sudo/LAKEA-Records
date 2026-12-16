@@ -27,9 +27,9 @@ type CatalogRelease = {
 const artistChannels: ArtistChannel[] = [
   { moniker: "∆LE", role: "Prod, Mix & Master", name: "Alessio Cavallaro" },
   { moniker: "seppia", role: "Co-Prod & Keys/Synth", name: "Giuseppe Fragalà" },
+  { moniker: "søfka", role: "Vocals", name: "Sofia Grillo" },
   { moniker: "Ledian", role: "Vocals & Lyrics", name: "Daniele Privitera" },
   { moniker: "Filo", role: "Vocals & Lyrics", name: "Filippo Caruso" },
-  { moniker: "søfka", role: "Vocals", name: "Sofia Grillo" },
 ];
 
 export const CATALOG_RELEASES: CatalogRelease[] = [
