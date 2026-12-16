@@ -8,8 +8,8 @@ import { useReducedMotion } from "motion/react";
 /*  Portable CD Player                                                         */
 /*  A top-loading retro CD player built in real CSS 3D: a matte body with a    */
 /*  recessed disc well, a hinged lid, a wooden side block with transport keys, */
-/*  a volume dial and a glowing LCD. Click the disc (or the orange key) to     */
-/*  play: the disc spins up, the laser sled tracks outward and the time runs.  */
+/*  a volume dial and a glowing LCD. Playback controls animate the disc and    */
+/*  laser sled without producing audio.                                        */
 /* -------------------------------------------------------------------------- */
 
 export interface PortableCdPlayerProps {
@@ -48,6 +48,10 @@ export interface PortableCdPlayerProps {
   tilt?: boolean;
   /** Start playing on mount (ignored with prefers-reduced-motion). */
   autoPlay?: boolean;
+  /** Disable playback until the release is available. */
+  playbackEnabled?: boolean;
+  /** Date shown on the LCD while playback is unavailable. */
+  availableFrom?: string;
   /** Called when playback starts or stops. */
   onPlayingChange?: (playing: boolean) => void;
   className?: string;
@@ -229,6 +233,8 @@ export function PortableCdPlayer({
   showDisc = true,
   tilt = true,
   autoPlay = false,
+  playbackEnabled = true,
+  availableFrom,
   onPlayingChange,
   className,
   children,
@@ -251,7 +257,9 @@ export function PortableCdPlayer({
   const px = clamp(size, 240, 1400);
 
   /* ------------------------------ state ------------------------------ */
-  const [mode, setMode] = React.useState<Mode>(autoPlay && !reduced && showDisc ? "play" : "stop");
+  const [mode, setMode] = React.useState<Mode>(
+    autoPlay && !reduced && showDisc && playbackEnabled ? "play" : "stop",
+  );
   const [track, setTrack] = React.useState(0);
   const [volume, setVolume] = React.useState(18);
   const [internalOpen, setInternalOpen] = React.useState(lidOpen ?? true);
@@ -276,10 +284,26 @@ export function PortableCdPlayer({
   const flashTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const live = React.useRef({ mode, track, speed: spd, showDisc, onPlayingChange });
+  const live = React.useRef({
+    mode,
+    track,
+    speed: spd,
+    showDisc,
+    playbackEnabled,
+    availableFrom,
+    onPlayingChange,
+  });
   React.useEffect(() => {
-    live.current = { mode, track, speed: spd, showDisc, onPlayingChange };
-  }, [mode, track, spd, showDisc, onPlayingChange]);
+    live.current = {
+      mode,
+      track,
+      speed: spd,
+      showDisc,
+      playbackEnabled,
+      availableFrom,
+      onPlayingChange,
+    };
+  }, [mode, track, spd, showDisc, playbackEnabled, availableFrom, onPlayingChange]);
 
   /* ------------------------------ helpers ---------------------------- */
   const showFlash = React.useCallback((text: string, ms = 1100) => {
@@ -419,6 +443,14 @@ export function PortableCdPlayer({
       showFlash("NO DISC");
       return;
     }
+    if (!live.current.playbackEnabled) {
+      showFlash(
+        live.current.availableFrom
+          ? `DAL ${live.current.availableFrom}`
+          : "NON ANCORA",
+      );
+      return;
+    }
     const next: Mode = live.current.mode === "play" ? "pause" : "play";
     live.current.mode = next;
     setMode(next);
@@ -527,6 +559,9 @@ export function PortableCdPlayer({
     big = flash;
   } else if (!showDisc) {
     big = open ? "OPEN" : "NO DISC";
+  } else if (!playbackEnabled) {
+    small = "AUDIO";
+    big = availableFrom ?? "PRE-SAVE";
   } else {
     small = "DISC";
     big = mode === "stop" ? "READY" : mode === "pause" ? "PAUSE" : "PLAY";
@@ -542,7 +577,17 @@ export function PortableCdPlayer({
     { id: "open", label: open ? "Close lid" : "Open lid", icon: "eject", y: 132, accent: false },
     { id: "prev", label: "Previous track", icon: "prev", y: 164, accent: false },
     { id: "next", label: "Next track", icon: "next", y: 196, accent: false },
-    { id: "play", label: playing ? "Pause" : "Play", icon: "play", y: 228, accent: true },
+    {
+      id: "play",
+      label: playbackEnabled
+        ? playing
+          ? "Pause"
+          : "Play"
+        : `Audio disponibile dal ${availableFrom ?? "non ancora"}`,
+      icon: "play",
+      y: 228,
+      accent: playbackEnabled,
+    },
   ];
 
   return (
@@ -857,7 +902,14 @@ export function PortableCdPlayer({
                 ref={discRef}
                 role="button"
                 tabIndex={open ? 0 : -1}
-                aria-label={playing ? "Pause disc" : "Play disc"}
+                aria-label={
+                  playbackEnabled
+                    ? playing
+                      ? "Pause disc"
+                      : "Play disc"
+                    : `Audio disponibile dal ${availableFrom ?? "non ancora"}`
+                }
+                aria-disabled={!playbackEnabled}
                 aria-pressed={playing}
                 onClick={togglePlay}
                 onKeyDown={(event) => {
@@ -873,7 +925,7 @@ export function PortableCdPlayer({
                   width: R_DISC * 2,
                   height: R_DISC * 2,
                   borderRadius: "50%",
-                  cursor: "pointer",
+                  cursor: playbackEnabled ? "pointer" : "not-allowed",
                   outline: "none",
                   transform: `translateZ(${DISC_Z}px) rotateZ(0deg)`,
                 }}
@@ -1193,7 +1245,11 @@ export function PortableCdPlayer({
                   color: alpha(lcd, 0.45),
                 }}
               >
-                {flash || !showDisc ? "" : "SYSTEM STATUS"}
+                {flash || !showDisc
+                  ? ""
+                  : !playbackEnabled
+                    ? "DISPONIBILE DAL"
+                    : "SYSTEM STATUS"}
               </div>
             </div>
             {/* power LED */}
@@ -1295,6 +1351,7 @@ export function PortableCdPlayer({
                 role="button"
                 tabIndex={0}
                 aria-label={k.label}
+                aria-disabled={k.id === "play" && !playbackEnabled}
                 onClick={() => {
                   press(k.id);
                   runKeyAction(k.id);
@@ -1312,7 +1369,7 @@ export function PortableCdPlayer({
                   top: k.y,
                   width: KEY_W,
                   height: KEY_H,
-                  cursor: "pointer",
+                  cursor: k.id === "play" && !playbackEnabled ? "not-allowed" : "pointer",
                   outline: "none",
                   transform: `translateZ(${z}px)`,
                   transition: "transform 90ms ease-out",

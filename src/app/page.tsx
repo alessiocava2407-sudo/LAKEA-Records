@@ -242,7 +242,14 @@ export default function Home() {
 
       {/* STUDIO */}
       <section id="studio" className="bg-[#F5EFE6] text-ink relative overflow-hidden">
-        <div className="warm-glow bg-[#8ECAD2]/30 w-[420px] h-[420px] -top-10 right-0" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute -top-20 right-0 h-[640px] w-[640px]"
+          style={{
+            background:
+              "radial-gradient(circle closest-side, rgba(142, 202, 210, 0.28) 0%, rgba(142, 202, 210, 0.16) 42%, rgba(142, 202, 210, 0.05) 72%, transparent 100%)",
+          }}
+          aria-hidden="true"
+        />
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-12 sm:mb-14">
             <div className="lg:col-span-7">

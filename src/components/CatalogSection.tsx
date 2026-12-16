@@ -27,9 +27,9 @@ type CatalogRelease = {
 const artistChannels: ArtistChannel[] = [
   { moniker: "∆LE", role: "Prod, Mix & Master", name: "Alessio Cavallaro" },
   { moniker: "seppia", role: "Co-Prod & Keys/Synth", name: "Giuseppe Fragalà" },
-  { moniker: "søfka", role: "Vocals", name: "Sofia Grillo" },
   { moniker: "Ledian", role: "Vocals & Lyrics", name: "Daniele Privitera" },
   { moniker: "Filo", role: "Vocals & Lyrics", name: "Filippo Caruso" },
+  { moniker: "søfka", role: "Vocals", name: "Sofia Grillo" },
 ];
 
 export const CATALOG_RELEASES: CatalogRelease[] = [
@@ -137,6 +137,8 @@ export function CatalogSection() {
               discTitle={activeRelease.title}
               lidOpen={lidOpen}
               onLidOpenChange={setLidOpen}
+              playbackEnabled={isReleased}
+              availableFrom={activeRelease.releaseDate.split(".").slice(0, 2).join("/")}
             />
             <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.11em] text-[#161412]/50">
               CLICCA SUL DISCO PER AVVIARE · TRASCINA IL VOLUME
@@ -211,7 +213,7 @@ export function CatalogSection() {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[5px] bg-[#161412] px-6 py-3 text-[13px] font-semibold text-[#F5EFE6] transition-colors hover:bg-[#2C6B7C]"
                 >
-                  {isReleased ? "ascolta ora" : "pre-save su spotify"}
+                  {isReleased ? "ascolta ora" : "pre-save"}
                   <span aria-hidden="true">→</span>
                 </a>
               ) : (
@@ -220,7 +222,7 @@ export function CatalogSection() {
                   disabled
                   className="inline-flex min-h-12 cursor-not-allowed items-center justify-center gap-3 rounded-[5px] bg-[#161412] px-6 py-3 text-[13px] font-semibold text-[#F5EFE6] opacity-70"
                 >
-                  {isReleased ? "ascolta ora" : "pre-save su spotify"}
+                  {isReleased ? "ascolta ora" : "pre-save"}
                   <span aria-hidden="true">→</span>
                 </button>
               )}
