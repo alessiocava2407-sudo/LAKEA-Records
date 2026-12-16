@@ -3,6 +3,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
+type ArtistChannel = {
+  moniker: string;
+  role: string;
+  name: string;
+};
+
 type ReleaseStatus = "presave" | "released";
 
 type CatalogRelease = {
@@ -13,13 +19,16 @@ type CatalogRelease = {
   specs: string;
   smartLink: string;
   coverUrl: string | null;
+  artists: ArtistChannel[];
 };
 
-type ArtistChannel = {
-  moniker: string;
-  role: string;
-  name: string;
-};
+const artistChannels: ArtistChannel[] = [
+  { moniker: "∆LE", role: "Prod, Mix & Master", name: "Alessio Cavallaro" },
+  { moniker: "seppia", role: "Co-Prod & Keys/Synth", name: "Giuseppe Fragalà" },
+  { moniker: "søfka", role: "Vocals", name: "Sofia Grillo" },
+  { moniker: "Ledian", role: "Vocals & Lyrics", name: "Daniele Privitera" },
+  { moniker: "Filo", role: "Vocals & Lyrics", name: "Filippo Caruso" },
+];
 
 export const CATALOG_RELEASES: CatalogRelease[] = [
   {
@@ -28,17 +37,10 @@ export const CATALOG_RELEASES: CatalogRelease[] = [
     releaseDate: "18.12.2026",
     status: "presave",
     specs: "STEREO MASTER // 24-BIT // CATANIA, IT",
-    smartLink: "https://example.com/sabbia-presave",
-    coverUrl: null,
+    smartLink: "https://too.fm/oqqeqrd",
+    coverUrl: "/images/chladni_new.webp",
+    artists: artistChannels,
   },
-];
-
-const artistChannels: ArtistChannel[] = [
-  { moniker: "∆LE", role: "Prod, Mix & Master", name: "Alessio Cavallaro" },
-  { moniker: "seppia", role: "Co-Prod & Keys/Synth", name: "Giuseppe Fragalà" },
-  { moniker: "søfka", role: "Vocals (Hook)", name: "Sofia Grillo" },
-  { moniker: "Ledian", role: "Vocals & Lyrics", name: "Daniele Privitera" },
-  { moniker: "Filo", role: "Vocals & Lyrics", name: "Filippo Caruso" },
 ];
 
 const tapeRotations = [-1.6, 1.2, -0.8, 1.8, -1.1];
@@ -90,7 +92,7 @@ function CoverArtwork({ coverUrl, title }: { coverUrl: string | null; title: str
     <div
       role="img"
       aria-label={`Artwork provvisorio per ${title}: paesaggio astratto color sabbia`}
-      className="relative flex aspect-square items-center justify-center overflow-hidden bg-[#D9C6A7]"
+      className="absolute inset-0 flex items-center justify-center bg-[#D9C6A7]"
       style={{
         backgroundImage:
           "radial-gradient(ellipse at 68% 28%, rgba(245,239,230,.9) 0 7%, transparent 7.5%), radial-gradient(ellipse at 52% 70%, rgba(44,107,124,.68) 0 2%, transparent 2.5%), linear-gradient(160deg, #EAE0D2 0%, #C8B28E 52%, #8C7358 100%)",
@@ -110,7 +112,7 @@ function CoverArtwork({ coverUrl, title }: { coverUrl: string | null; title: str
         <circle cx="278" cy="112" r="52" stroke="#F5EFE6" strokeOpacity=".3" strokeDasharray="1 5" />
       </svg>
       <span className="relative mt-[58%] font-serif text-[clamp(2rem,7vw,3.8rem)] italic tracking-[-0.06em] text-[#F5EFE6] drop-shadow-sm">
-        sabbia
+        {title}
       </span>
       <span className="absolute bottom-4 left-4 font-mono text-[8px] uppercase tracking-[0.18em] text-[#161412]/60">
         artwork in preparazione
@@ -119,25 +121,107 @@ function CoverArtwork({ coverUrl, title }: { coverUrl: string | null; title: str
   );
 }
 
-function Screw({ className }: { className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute z-10 h-3 w-3 rounded-full border border-[#161412]/20 bg-[#F5EFE6] shadow-[inset_0_1px_1px_rgba(22,20,18,0.12)] ${className}`}
-    >
-      <span className="absolute left-[2px] top-[5px] h-px w-[6px] rotate-[-38deg] bg-[#161412]/45" />
-    </span>
-  );
-}
-
-export function CatalogSection() {
+function ReleaseCard({ release }: { release: CatalogRelease }) {
   const [activeArtist, setActiveArtist] = useState<number | null>(null);
-  const release = CATALOG_RELEASES[0];
   const hasSmartLink = !release.smartLink.includes("example.com");
   const isReleased = release.status === "released";
 
   return (
-    <section id="produzioni" className="relative overflow-hidden bg-[#F5EFE6] text-[#161412]">
+    <article className="w-full max-w-[420px] rounded-[18px] border border-[#161412]/[0.15] bg-[#EAE0D2] p-3.5 shadow-[0_12px_34px_rgba(22,20,18,0.08)] sm:p-4">
+      <div className="relative aspect-square overflow-hidden rounded-[12px] border border-[#161412]/15 bg-[#D9C6A7]">
+        <CoverArtwork coverUrl={release.coverUrl} title={release.title} />
+        <div className="absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
+          <span className="rounded-full border border-[#F5EFE6]/45 bg-[#161412]/75 px-2.5 py-1.5 font-mono text-[9px] tracking-[0.08em] text-[#F5EFE6] backdrop-blur-sm">
+            {release.catalogNumber}
+          </span>
+          <span className="rounded-full border border-[#F5EFE6]/45 bg-[#F5EFE6]/90 px-2.5 py-1.5 font-mono text-[9px] tracking-[0.04em] text-[#161412] backdrop-blur-sm">
+            {isReleased ? "OUT" : "PRE-SAVE"} {release.releaseDate}
+          </span>
+        </div>
+      </div>
+
+      <div className="px-1 pt-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h3 className="font-serif text-[clamp(2.5rem,9vw,3.5rem)] leading-[0.9] tracking-[-0.055em]">
+            {release.title}
+          </h3>
+          {hasSmartLink ? (
+            <a
+              href={release.smartLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[5px] bg-[#161412] px-3 py-2 text-[10px] font-semibold text-[#F5EFE6] transition-colors hover:bg-[#2C6B7C]"
+            >
+              {isReleased ? "ascolta ora" : "pre-save su spotify"}
+              <span aria-hidden="true">→</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              title="Il link pre-save sarà disponibile a breve"
+              className="inline-flex min-h-10 cursor-not-allowed items-center justify-center gap-2 rounded-[5px] bg-[#161412] px-3 py-2 text-[10px] font-semibold text-[#F5EFE6]"
+            >
+              {isReleased ? "ascolta ora" : "pre-save su spotify"}
+              <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </div>
+
+        <p className="mt-2 font-mono text-[8px] leading-4 tracking-[0.035em] text-[#161412]/55">
+          {release.specs}
+        </p>
+        {!hasSmartLink && (
+          <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.08em] text-[#161412]/45">
+            Link smart in arrivo
+          </p>
+        )}
+
+        <div className="mt-3 border-t border-[#161412]/15 pt-2">
+          <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#2C6B7C]">
+            Crediti
+          </p>
+          <div className="mt-1 flex flex-wrap gap-x-1 gap-y-0">
+            {release.artists.map((artist, index) => (
+              <div key={artist.moniker} className="relative pt-5">
+                <button
+                  type="button"
+                  aria-label={`${artist.moniker}, ${artist.role}, ${artist.name}`}
+                  aria-expanded={activeArtist === index}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setActiveArtist(index);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse" && activeArtist === index) {
+                      setActiveArtist(null);
+                    }
+                  }}
+                  onFocus={() => setActiveArtist(index)}
+                  onBlur={() => {
+                    if (activeArtist === index) setActiveArtist(null);
+                  }}
+                  onClick={() => setActiveArtist(index)}
+                  className="rounded-full border border-[#161412]/15 bg-[#F5EFE6]/70 px-2.5 py-1 text-[10px] font-medium transition-colors hover:border-[#2C6B7C]/45 hover:text-[#2C6B7C]"
+                >
+                  {artist.moniker}
+                  <AnimatePresence>
+                    {activeArtist === index && (
+                      <ConsoleTapeTag artist={artist} rotation={tapeRotations[index]} />
+                    )}
+                  </AnimatePresence>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function CatalogSection() {
+  return (
+    <section id="produzioni" className="relative bg-[#F5EFE6] text-[#161412]">
       <div className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 sm:py-24 lg:px-10 lg:py-28 lg:pr-20">
         <div className="mb-10 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -151,145 +235,11 @@ export function CatalogSection() {
           </p>
         </div>
 
-        <article className="relative rounded-[22px] border border-[#161412]/[0.15] bg-[#EAE0D2] p-4 shadow-[0_16px_45px_rgba(22,20,18,0.08)] sm:rounded-[28px] sm:p-7 lg:p-9">
-          <Screw className="left-3 top-3 sm:left-4 sm:top-4" />
-          <Screw className="right-3 top-3 sm:right-4 sm:top-4" />
-          <Screw className="bottom-3 left-3 sm:bottom-4 sm:left-4" />
-          <Screw className="bottom-3 right-3 sm:bottom-4 sm:right-4" />
-
-          <div className="grid gap-6 pt-3 sm:gap-8 lg:grid-cols-[minmax(230px,0.8fr)_1.2fr] lg:gap-10">
-            <div className="overflow-hidden rounded-[14px] border border-[#161412]/15 bg-[#D9C6A7] shadow-[0_5px_15px_rgba(22,20,18,0.12)]">
-              <CoverArtwork coverUrl={release.coverUrl} title={release.title} />
-            </div>
-
-            <div className="flex min-w-0 flex-col">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#161412]/15 pb-4">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#161412]/15 bg-[#F5EFE6]/55 px-3 py-1.5 font-mono text-[10px] tracking-[0.08em]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2C6B7C]" />
-                  {release.catalogNumber}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#161412]/55">
-                  {isReleased ? "Out now" : "In arrivo"}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-end justify-between gap-4 py-6 sm:py-8">
-                <div>
-                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.15em] text-[#161412]/55">
-                    Singolo di debutto
-                  </p>
-                  <h3 className="font-serif text-[clamp(3.2rem,7vw,5.5rem)] leading-[0.88] tracking-[-0.06em]">
-                    {release.title}
-                  </h3>
-                </div>
-                <div className="text-right">
-                  <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#161412]/45">
-                    Release date
-                  </p>
-                  <p className="font-mono text-[13px] tabular-nums">{release.releaseDate}</p>
-                </div>
-              </div>
-
-              <div className="mb-6 flex flex-col gap-3 rounded-[10px] border border-[#161412]/10 bg-[#F5EFE6]/45 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#161412]/50">
-                    Signal
-                  </span>
-                  <div className="flex h-4 items-end gap-[3px]" aria-hidden="true">
-                    {[8, 11, 14, 10, 15, 12, 8, 13, 16, 11, 7, 12, 9, 14, 10, 6].map(
-                      (height, index) => (
-                        <span
-                          key={index}
-                          className={`w-[3px] rounded-[1px] ${
-                            index > 12 ? "bg-[#4FA3B8]" : "bg-[#2C6B7C]"
-                          }`}
-                          style={{ height: `${height}px`, opacity: 0.55 + (index % 4) * 0.12 }}
-                        />
-                      ),
-                    )}
-                  </div>
-                </div>
-                <span className="font-mono text-[11px] tabular-nums text-[#2C6B7C]">
-                  -3.2 dBFS
-                </span>
-              </div>
-
-              <p className="font-mono text-[9px] leading-5 tracking-[0.045em] text-[#161412]/55">
-                {release.specs}
-              </p>
-
-              <button
-                type="button"
-                disabled={!hasSmartLink}
-                title={hasSmartLink ? undefined : "Il link pre-save sarà disponibile a breve"}
-                className="mt-6 inline-flex min-h-12 items-center justify-center gap-3 self-start rounded-[5px] bg-[#161412] px-6 py-3 text-[13px] font-semibold text-[#F5EFE6] transition-colors hover:bg-[#2C6B7C] disabled:cursor-not-allowed disabled:opacity-90"
-              >
-                {isReleased ? "ascolta ora" : "pre-save su spotify"}
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </button>
-              {!hasSmartLink && (
-                <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.08em] text-[#161412]/45">
-                  Link smart in arrivo
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-8 border-t border-[#161412]/15 pt-6 sm:mt-10 sm:pt-8">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-[#2C6B7C]">
-                  Console track sheet
-                </p>
-                <h4 className="mt-1 font-serif text-[25px] leading-tight sm:text-[30px]">
-                  Chi c&apos;è sul disco
-                </h4>
-              </div>
-              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#161412]/45">
-                Channel strip / 01—08
-              </span>
-            </div>
-
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {artistChannels.map((artist, index) => (
-                <div key={artist.moniker} className="relative pt-5">
-                  <button
-                    type="button"
-                    aria-label={`${artist.moniker}, ${artist.role}, ${artist.name}`}
-                    aria-expanded={activeArtist === index}
-                    onPointerEnter={(event) => {
-                      if (event.pointerType === "mouse") setActiveArtist(index);
-                    }}
-                    onPointerLeave={(event) => {
-                      if (event.pointerType === "mouse" && activeArtist === index) {
-                        setActiveArtist(null);
-                      }
-                    }}
-                    onFocus={() => setActiveArtist(index)}
-                    onBlur={() => {
-                      if (activeArtist === index) setActiveArtist(null);
-                    }}
-                    onClick={() => setActiveArtist(index)}
-                    className="relative flex min-h-[92px] w-full flex-col justify-between rounded-[8px] border border-[#161412]/12 bg-[#F5EFE6]/65 px-4 py-3 text-left transition-colors hover:border-[#2C6B7C]/40 hover:bg-[#F5EFE6]"
-                  >
-                    <span className="flex items-center justify-between font-mono text-[9px] tracking-[0.08em] text-[#161412]/45">
-                      <span>CH {String(index + 1).padStart(2, "0")}</span>
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#4FA3B8]" />
-                    </span>
-                    <span className="mt-3 font-serif text-[21px] leading-none">{artist.moniker}</span>
-                    <AnimatePresence>
-                      {activeArtist === index && (
-                        <ConsoleTapeTag artist={artist} rotation={tapeRotations[index]} />
-                      )}
-                    </AnimatePresence>
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </article>
+        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {CATALOG_RELEASES.map((release) => (
+            <ReleaseCard key={release.catalogNumber} release={release} />
+          ))}
+        </div>
       </div>
     </section>
   );
