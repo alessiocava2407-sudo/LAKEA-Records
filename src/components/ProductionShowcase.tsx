@@ -41,10 +41,11 @@ const productions = [
 
 export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
-    target: sectionRef,
+    target: runwayRef,
     offset: ["start start", "end end"],
   });
   const active = productions[activeIndex];
@@ -63,13 +64,13 @@ export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }
     setActiveIndex(index);
 
     if (!window.matchMedia("(min-width: 1024px)").matches) return;
-    const section = sectionRef.current;
-    if (!section) return;
+    const runway = runwayRef.current;
+    if (!runway) return;
 
     const progress = (index + 0.5) / productions.length;
-    const scrollDistance = Math.max(section.offsetHeight - window.innerHeight, 0);
+    const scrollDistance = Math.max(runway.offsetHeight - window.innerHeight, 0);
     const target =
-      section.getBoundingClientRect().top + window.scrollY + progress * scrollDistance;
+      runway.getBoundingClientRect().top + window.scrollY + progress * scrollDistance;
 
     window.scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
   };
@@ -78,9 +79,10 @@ export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }
     <section
       id="produzioni"
       ref={sectionRef}
-      className="relative bg-[#161412] text-paper lg:h-[185vh]"
+      className="relative bg-[#161412] text-paper"
     >
-      <div className="relative lg:sticky lg:top-0 lg:flex lg:h-screen lg:min-h-screen lg:items-center">
+      <div ref={runwayRef} className="relative lg:h-[185vh]">
+        <div className="relative lg:sticky lg:top-0 lg:flex lg:h-screen lg:min-h-screen lg:items-center">
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden"
           aria-hidden="true"
@@ -261,7 +263,9 @@ export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }
             </aside>
           </div>
         </div>
+        </div>
       </div>
+      <div aria-hidden="true" className="h-16 lg:h-[12vh]" />
     </section>
   );
 }

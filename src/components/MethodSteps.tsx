@@ -51,10 +51,6 @@ export function MethodScrollSection({ children }: { children: ReactNode }) {
         ref={ref}
         className="relative overflow-clip bg-[#EAE0D2] text-ink lg:h-[185vh]"
       >
-        <div
-          className="warm-glow bottom-0 left-[10%] h-[340px] w-[340px] bg-[#2C6B7C]/8"
-          aria-hidden="true"
-        />
         <div className="relative lg:sticky lg:top-0 lg:flex lg:h-screen lg:min-h-screen lg:items-center">
           <div className="mx-auto w-full max-w-[1400px] px-5 py-20 sm:px-8 sm:py-24 lg:px-10 lg:pb-5 lg:pr-20 lg:pt-18">
             {children}
