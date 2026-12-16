@@ -5,17 +5,20 @@ import { useRef, useState } from "react";
 
 const steps = [
   {
-    num: "01",
+    channel: "CH 01",
+    label: "INPUT // ASCOLTO",
     title: "Ascolto e direzione",
     desc: "Ascoltiamo il materiale, fissiamo riferimenti e obiettivi e individuiamo il passo giusto per il progetto.",
   },
   {
-    num: "02",
+    channel: "CH 02",
+    label: "PROCESS // SUONO",
     title: "Produzione e cura sonora",
     desc: "Costruiamo il suono con scelte condivise, revisioni chiare e attenzione alla performance.",
   },
   {
-    num: "03",
+    channel: "CH 03",
+    label: "MASTER OUT // USCITA",
     title: "Uscita e crescita",
     desc: "Prepariamo distribuzione e materiali, così la release arriva al pubblico con una direzione precisa.",
   },
@@ -46,7 +49,7 @@ export function MethodSteps() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {steps.map((step, index) => (
           <motion.article
-            key={step.num}
+            key={step.channel}
             animate={reduce ? undefined : {
               y: active === index ? -5 : 0,
               borderColor: active === index ? "rgba(44,107,124,0.3)" : "rgba(22,20,18,0.07)",
@@ -58,8 +61,8 @@ export function MethodSteps() {
             className="relative z-10 h-full rounded-[28px] border bg-[#F6F0E6] p-7 sm:p-8"
           >
             <div className="mb-10 flex items-start justify-between gap-4">
-              <span className={`font-serif text-[64px] leading-none tracking-[-0.04em] transition-colors duration-300 ${active === index ? "text-sea/35" : "text-ink/[0.08]"}`}>
-                {step.num}
+              <span className={`whitespace-nowrap font-serif text-[clamp(3rem,16vw,4rem)] leading-none tracking-[-0.055em] transition-colors duration-300 ${active === index ? "text-sea/35" : "text-ink/[0.08]"}`}>
+                {step.channel}
               </span>
               <span className={`mt-2 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 ${active === index ? "bg-sea text-paper" : "bg-sea/10 text-sea"}`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -67,7 +70,7 @@ export function MethodSteps() {
                 </svg>
               </span>
             </div>
-            <p className="meta mb-3 text-sea/80">Passo {step.num}</p>
+            <p className="meta mb-3 whitespace-nowrap text-sea/80">{step.label}</p>
             <h3 className="mb-4 font-serif text-[34px] leading-[0.95] tracking-[-0.02em] text-ink">{step.title}</h3>
             <p className="text-[15px] leading-7 text-ink/65">{step.desc}</p>
           </motion.article>
