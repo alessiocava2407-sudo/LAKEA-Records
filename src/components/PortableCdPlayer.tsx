@@ -572,14 +572,14 @@ export function PortableCdPlayer({
   return (
     <div
       ref={rootRef}
-      className={["relative w-full overflow-hidden text-foreground", backgroundColor ? "" : "bg-background", className]
+      className={["relative w-full text-foreground", backgroundColor ? "" : "bg-background", className]
         .filter(Boolean)
         .join(" ")}
       style={{
         background: backgroundColor || undefined,
         position: "relative",
         width: "100%",
-        overflow: "hidden",
+        overflow: "visible",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -1041,6 +1041,25 @@ export function PortableCdPlayer({
                   ))}
                 </div>
               </div>
+              {/* static rainbow reflection (light does not spin with the disc) */}
+              <div
+                style={{
+                  ...ABS,
+                  left: CX - R_DISC,
+                  top: CY - R_DISC,
+                  width: R_DISC * 2,
+                  height: R_DISC * 2,
+                  borderRadius: "50%",
+                  pointerEvents: "none",
+                  transform: `translateZ(${DISC_Z + 0.3}px)`,
+                  background: [
+                    "conic-gradient(from 305deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.55) 7deg, rgba(255,255,255,0) 16deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,.35) 187deg, rgba(255,255,255,0) 196deg)",
+                    "conic-gradient(from 200deg, rgba(255,255,255,0) 0deg, rgba(255,60,160,.28) 14deg, rgba(255,210,60,.32) 27deg, rgba(60,255,170,.28) 40deg, rgba(60,150,255,.3) 54deg, rgba(170,80,255,.2) 66deg, rgba(255,255,255,0) 82deg, rgba(255,255,255,0) 180deg, rgba(255,60,160,.2) 194deg, rgba(255,210,60,.24) 207deg, rgba(60,255,170,.2) 220deg, rgba(60,150,255,.24) 234deg, rgba(255,255,255,0) 252deg)",
+                  ].join(", "),
+                  WebkitMaskImage: "radial-gradient(circle at center, transparent 22px, #000 23px)",
+                  maskImage: "radial-gradient(circle at center, transparent 22px, #000 23px)",
+                }}
+              />
             </>
           )}
 

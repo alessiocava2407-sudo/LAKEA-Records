@@ -134,7 +134,6 @@ export function CatalogSection() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="min-w-0">
             <PortableCdPlayer
-              coverUrl={activeRelease.coverUrl ?? undefined}
               discTitle={activeRelease.title}
               lidOpen={lidOpen}
               onLidOpenChange={setLidOpen}
