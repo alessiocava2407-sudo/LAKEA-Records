@@ -56,7 +56,7 @@ export function MethodScrollSection({ children }: { children: ReactNode }) {
           aria-hidden="true"
         />
         <div className="relative lg:sticky lg:top-0 lg:flex lg:h-screen lg:min-h-screen lg:items-center">
-          <div className="mx-auto w-full max-w-[1400px] px-5 py-20 sm:px-8 sm:py-24 lg:px-10 lg:pb-5 lg:pr-20 lg:pt-24">
+          <div className="mx-auto w-full max-w-[1400px] px-5 py-20 sm:px-8 sm:py-24 lg:px-10 lg:pb-5 lg:pr-20 lg:pt-18">
             {children}
           </div>
         </div>

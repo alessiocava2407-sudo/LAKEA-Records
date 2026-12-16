@@ -271,7 +271,7 @@ export default function Home() {
 
       {/* METODO */}
       <MethodScrollSection>
-        <div className="mb-12 grid grid-cols-1 items-end gap-10 sm:mb-14 lg:mb-6 lg:grid-cols-12">
+        <div className="mb-12 grid grid-cols-1 items-end gap-10 sm:mb-14 lg:mb-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="eyebrow mb-5 text-[#7A6A5E]">Il metodo</p>
             <Reveal as="h2" className="serif-title max-w-[820px] leading-[1.08] text-[clamp(2.4rem,5.5vw,4.6rem)]">
@@ -290,7 +290,7 @@ export default function Home() {
           <MethodSteps />
         </div>
 
-        <FadeIn className="mt-10 flex flex-col justify-between gap-6 rounded-[24px] border border-[rgba(22,20,18,0.07)] bg-[#F6F0E6]/70 px-7 py-6 sm:flex-row sm:items-center lg:mt-4 lg:py-4">
+        <FadeIn className="mt-10 flex flex-col justify-between gap-6 rounded-[24px] border border-[rgba(22,20,18,0.07)] bg-[#F6F0E6]/70 px-7 py-6 sm:flex-row sm:items-center lg:mt-10 lg:py-4">
           <p className="max-w-2xl text-[15px] leading-7 text-ink/65">
             Portiamo la tua musica sulle piattaforme con una strategia su misura, dal primo provino all’uscita ufficiale.
           </p>
