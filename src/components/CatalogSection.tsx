@@ -316,7 +316,7 @@ export function CatalogSection() {
                   <button
                     type="button"
                     aria-disabled="true"
-                    aria-label="LKA-002 in produzione. La prossima potrebbe essere la tua."
+                    aria-label="LKA-002 in produzione. La prossima potrebbe essere la tua!"
                     onPointerEnter={(event) => {
                       if (event.pointerType === "mouse") showFutureTape();
                     }}
@@ -356,7 +356,7 @@ export function CatalogSection() {
                           boxShadow: "0 3px 8px rgba(22, 20, 18, 0.14)",
                         }}
                       >
-                        La prossima potrebbe essere la tua
+                        La prossima potrebbe essere la tua!
                       </motion.span>
                     )}
                   </AnimatePresence>
