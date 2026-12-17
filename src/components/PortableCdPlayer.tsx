@@ -52,6 +52,8 @@ export interface PortableCdPlayerProps {
   playbackEnabled?: boolean;
   /** Date shown on the LCD while playback is unavailable. */
   availableFrom?: string;
+  /** Optional text override shown on the LCD when stopped (e.g. live countdown). */
+  lcdText?: string;
   /** Called when playback starts or stops. */
   onPlayingChange?: (playing: boolean) => void;
   className?: string;
@@ -235,6 +237,7 @@ export function PortableCdPlayer({
   autoPlay = false,
   playbackEnabled = true,
   availableFrom,
+  lcdText,
   onPlayingChange,
   className,
   children,
@@ -583,6 +586,9 @@ export function PortableCdPlayer({
     big = flash;
   } else if (!showDisc) {
     big = open ? "OPEN" : "NO DISC";
+  } else if (lcdText && mode === "stop") {
+    small = !playbackEnabled ? "AUDIO" : "DISC";
+    big = lcdText;
   } else if (!playbackEnabled) {
     small = "AUDIO";
     big = availableFrom ?? "PRE-SAVE";
@@ -590,6 +596,7 @@ export function PortableCdPlayer({
     small = "DISC";
     big = mode === "stop" ? "READY" : mode === "pause" ? "PAUSE" : "PLAY";
   }
+  const isWideLcd = big.length > 6;
 
   /* -------------------------- disc print text ------------------------ */
   const ring = `${discTitle.toUpperCase()}  ·  ${brandName.toUpperCase()} RECORDS  ·  STEREO  ·  `;
@@ -1253,22 +1260,30 @@ export function PortableCdPlayer({
                 style={{
                   ...ABS,
                   right: 9,
-                  top: 5,
-                  font: "500 22px/1 ui-monospace, SFMono-Regular, Menlo, monospace",
-                  letterSpacing: 1,
+                  top: isWideLcd ? 8 : 5,
+                  fontWeight: 500,
+                  fontSize: isWideLcd ? 15 : 22,
+                  lineHeight: 1,
+                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                  letterSpacing: isWideLcd ? 0.5 : 1,
+                  fontVariantNumeric: "tabular-nums",
                   color: alpha(lcd, 0.07),
                   whiteSpace: "pre",
                 }}
               >
-                {flash || !showDisc ? "" : "------"}
+                {flash || !showDisc ? "" : isWideLcd ? "--:--:--" : "------"}
               </div>
               <div
                 style={{
                   ...ABS,
                   right: 9,
-                  top: 5,
-                  font: "500 22px/1 ui-monospace, SFMono-Regular, Menlo, monospace",
-                  letterSpacing: 1,
+                  top: isWideLcd ? 8 : 5,
+                  fontWeight: 500,
+                  fontSize: isWideLcd ? 15 : 22,
+                  lineHeight: 1,
+                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                  letterSpacing: isWideLcd ? 0.5 : 1,
+                  fontVariantNumeric: "tabular-nums",
                   color: lcdOn,
                   textShadow: glow,
                   whiteSpace: "pre",
@@ -1289,7 +1304,9 @@ export function PortableCdPlayer({
                 {flash || !showDisc
                   ? ""
                   : !playbackEnabled
-                    ? "DISPONIBILE DAL"
+                    ? lcdText && mode === "stop"
+                      ? "DISPONIBILE TRA"
+                      : "DISPONIBILE DAL"
                     : "SYSTEM STATUS"}
               </div>
             </div>

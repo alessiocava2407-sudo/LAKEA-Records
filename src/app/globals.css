@@ -138,7 +138,7 @@ em { font-style: normal; }
 .warm-glow {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(80px);
+  filter: blur(120px);
   pointer-events: none;
 }
 

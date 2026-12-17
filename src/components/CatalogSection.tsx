@@ -46,6 +46,15 @@ export const CATALOG_RELEASES: CatalogRelease[] = [
 ];
 
 const tapeRotations = [-1.6, 1.2, -0.8, 1.8, -1.1];
+const RELEASE_TIMESTAMP = new Date("2026-12-18T00:00:00+01:00").getTime();
+
+function formatCountdown(ms: number) {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return { hours, minutes, seconds, formatted: `${hours}:${minutes}:${seconds}` };
+}
 
 function ConsoleTapeTag({
   artist,
@@ -85,6 +94,7 @@ export function CatalogSection() {
   const [lidOpen, setLidOpen] = useState(false);
   const [activeArtist, setActiveArtist] = useState<number | null>(null);
   const [futureTapeVisible, setFutureTapeVisible] = useState(false);
+  const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const releaseTimerRef = useRef<number | null>(null);
   const futureTapeTimerRef = useRef<number | null>(null);
   const playerInView = useInView(playerContainerRef, { once: true, amount: 0.35 });
@@ -97,6 +107,24 @@ export function CatalogSection() {
     const timer = window.setTimeout(() => setLidOpen(true), 180);
     return () => window.clearTimeout(timer);
   }, [playerInView]);
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const diff = Math.max(0, RELEASE_TIMESTAMP - Date.now());
+      setRemainingMs(diff);
+      if (diff <= 0) {
+        window.clearInterval(intervalId);
+      }
+    };
+
+    const initId = window.setTimeout(updateCountdown, 0);
+    const intervalId = window.setInterval(updateCountdown, 1000);
+
+    return () => {
+      window.clearTimeout(initId);
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   useEffect(
     () => () => {
@@ -113,7 +141,9 @@ export function CatalogSection() {
   if (!activeRelease) return null;
 
   const hasSmartLink = !activeRelease.smartLink.includes("example.com");
-  const isReleased = activeRelease.status === "released";
+  const isCountdownFinished = remainingMs !== null && remainingMs <= 0;
+  const isReleased = activeRelease.status === "released" || isCountdownFinished;
+  const countdown = remainingMs !== null && remainingMs > 0 ? formatCountdown(remainingMs) : null;
 
   const selectRelease = (release: CatalogRelease) => {
     if (release.catalogNumber === activeRelease.catalogNumber) return;
@@ -174,6 +204,7 @@ export function CatalogSection() {
               onLidOpenChange={setLidOpen}
               playbackEnabled={isReleased}
               availableFrom={activeRelease.releaseDate.split(".").slice(0, 2).join("/")}
+              lcdText={!isReleased && countdown ? countdown.formatted : undefined}
             />
             <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.11em] text-[#161412]/50">
               CLICCA SUL DISCO PER AVVIARE · TRASCINA IL VOLUME
@@ -188,7 +219,7 @@ export function CatalogSection() {
                   {activeRelease.catalogNumber}
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#2C6B7C]">
-                  {isReleased ? "OUT" : "PRE-SAVE"}{" // "}{activeRelease.releaseDate}
+                  {isReleased ? "OUT NOW" : "PRE-SAVE"}{" // "}{activeRelease.releaseDate}
                 </span>
               </div>
               <h3 className="font-serif text-[clamp(3.2rem,7vw,5.5rem)] leading-[0.88] tracking-[-0.06em]">
@@ -197,6 +228,44 @@ export function CatalogSection() {
               <p className="mt-4 font-mono text-[9px] leading-5 tracking-[0.05em] text-[#161412]/55">
                 {activeRelease.specs}
               </p>
+              <div className="mt-3.5 flex min-h-8 items-center">
+                {isReleased ? (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#2C6B7C]/30 bg-[#EAE0D2] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#2C6B7C]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#4FA3B8]" />
+                    LIVE ON ALL STORES
+                  </span>
+                ) : (
+                  <div
+                    aria-label={
+                      countdown
+                        ? `Uscita tra ${countdown.formatted}`
+                        : "Conto alla rovescia per l'uscita"
+                    }
+                    className="inline-flex items-center gap-2.5 rounded-full border border-[#161412]/15 bg-[#EAE0D2] px-3.5 py-1.5"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#4FA3B8]" />
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#161412]/50">
+                      OUT IN //
+                    </span>
+                    <span className="font-mono text-[12px] font-medium tracking-[0.08em] text-[#161412] tabular-nums">
+                      {countdown ? (
+                        <>
+                          {countdown.hours}
+                          <span className="mx-0.5 text-[#4FA3B8]">:</span>
+                          {countdown.minutes}
+                          <span className="mx-0.5 text-[#4FA3B8]">:</span>
+                          {countdown.seconds}
+                        </>
+                      ) : (
+                        <span className="text-[#161412]/40">
+                          --<span className="mx-0.5 text-[#4FA3B8]">:</span>--
+                          <span className="mx-0.5 text-[#4FA3B8]">:</span>--
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="relative mt-5 border-b border-[#161412]/15 pb-5">

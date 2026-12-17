@@ -6,7 +6,6 @@ import { ProductionShowcase } from "@/components/ProductionShowcase";
 import { CatalogSection } from "@/components/CatalogSection";
 import { Reveal, FadeIn, MaskedLines } from "@/components/Reveal";
 import { LakeaFullLogo, LakeaIsland } from "@/components/Logo";
-import { ManifestoParallax } from "@/components/ManifestoParallax";
 import { StudioServices } from "@/components/StudioServices";
 import { MethodScrollSection, MethodSteps } from "@/components/MethodSteps";
 import { LakeaBadge } from "@/components/LakeaBadge";
@@ -78,7 +77,14 @@ export default function Home() {
       {/* HERO */}
       <section className="relative overflow-hidden bg-paper">
         <div className="warm-glow bg-[#2C6B7C]/18 w-[520px] h-[520px] -top-20 -left-24" aria-hidden="true" />
-        <div className="warm-glow bg-[#8ECAD2]/35 w-[420px] h-[420px] top-40 right-[10%]" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute top-28 right-[2%] h-[620px] w-[620px] blur-2xl"
+          style={{
+            background:
+              "radial-gradient(circle closest-side at center, rgba(142,202,210,0.14) 0%, rgba(142,202,210,0.08) 32%, rgba(142,202,210,0.03) 60%, rgba(142,202,210,0.008) 82%, transparent 100%)",
+          }}
+          aria-hidden="true"
+        />
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-36 sm:h-44"
           style={{
@@ -141,8 +147,14 @@ export default function Home() {
 
             <div className="lg:col-span-6 relative">
               <div className="relative mx-auto max-w-[620px] lg:max-w-none">
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
-                  <div className="w-[85%] aspect-square rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(44,107,124,0.18),rgba(142,202,210,0.10)_35%,transparent_72%)]" />
+                <div className="pointer-events-none absolute -inset-12 flex items-center justify-center" aria-hidden="true">
+                  <div
+                    className="w-full aspect-square blur-2xl"
+                    style={{
+                      background:
+                        "radial-gradient(circle closest-side at 50% 45%, rgba(44,107,124,0.16) 0%, rgba(142,202,210,0.11) 26%, rgba(142,202,210,0.05) 50%, rgba(142,202,210,0.015) 74%, transparent 100%)",
+                    }}
+                  />
                 </div>
                 <div className="relative z-10" style={{ mixBlendMode: "multiply" }}>
                   <FadeIn delay={0.1} className="flex justify-center">
@@ -160,7 +172,6 @@ export default function Home() {
 
       {/* MANIFESTO */}
       <section id="manifesto" className="bg-[#EAE0D2] text-ink relative overflow-hidden">
-        <ManifestoParallax />
         <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 py-20 sm:py-24 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
             <div className="lg:col-span-7">
