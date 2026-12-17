@@ -6,8 +6,8 @@ import { motion, useMotionValue, useSpring } from "motion/react";
 
 const sections = [
   { id: "top", label: "INTRO", db: "0 dB" },
-  { id: "produzioni", label: "PRODUZIONI", db: "-6 dB" },
-  { id: "catalogo", label: "CATALOGO", db: "-3 dB" },
+  { id: "produzioni", label: "PRODUZIONI", db: "-3 dB" },
+  { id: "catalogo", label: "CATALOGO", db: "-6 dB" },
   { id: "studio", label: "STUDIO", db: "-12 dB" },
   { id: "metodo", label: "METODO", db: "-18 dB" },
   { id: "roster", label: "ROSTER", db: "-24 dB" },
