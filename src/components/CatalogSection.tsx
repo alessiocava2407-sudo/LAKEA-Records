@@ -97,14 +97,16 @@ export function CatalogSection() {
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const releaseTimerRef = useRef<number | null>(null);
   const futureTapeTimerRef = useRef<number | null>(null);
-  const playerInView = useInView(playerContainerRef, { once: true, amount: 0.35 });
+  const playerInView = useInView(playerContainerRef, { amount: 0.2 });
   const activeRelease =
     CATALOG_RELEASES.find((release) => release.catalogNumber === activeCatalogNumber) ??
     CATALOG_RELEASES[0];
 
   useEffect(() => {
-    if (!playerInView) return;
-    const timer = window.setTimeout(() => setLidOpen(true), 180);
+    const timer = window.setTimeout(
+      () => setLidOpen(playerInView),
+      playerInView ? 180 : 120,
+    );
     return () => window.clearTimeout(timer);
   }, [playerInView]);
 

@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { LakeaIsland } from "./Logo";
 
 const links = [
-  { href: "#catalogo", label: "Catalogo" },
   { href: "#produzioni", label: "Produzioni" },
+  { href: "#catalogo", label: "Catalogo" },
   { href: "#studio", label: "Studio" },
   { href: "#metodo", label: "Metodo" },
 ];
