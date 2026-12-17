@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 type Mode = "demo" | "production";
@@ -29,26 +29,153 @@ const modeContent: Record<
   },
 };
 
+const VU_SEGMENTS = 8;
+
 export function ContactForm() {
   const [mode, setMode] = useState<Mode>("demo");
   const [mailtoUrl, setMailtoUrl] = useState("");
   const [selectedChips, setSelectedChips] = useState<string[]>([]);
+  const [vuLevel, setVuLevel] = useState(0);
+  const [peakLevel, setPeakLevel] = useState(0);
+  const [isTyping, setIsTyping] = useState(false);
+  const [signalReady, setSignalReady] = useState(false);
+  const [hasContent, setHasContent] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const decayTimerRef = useRef<number | null>(null);
+  const peakTimerRef = useRef<number | null>(null);
+  const lastKeyTimeRef = useRef(0);
   const reduce = useReducedMotion();
+
+  const stopMeterTimers = () => {
+    if (decayTimerRef.current !== null) {
+      window.clearInterval(decayTimerRef.current);
+      decayTimerRef.current = null;
+    }
+    if (peakTimerRef.current !== null) {
+      window.clearTimeout(peakTimerRef.current);
+      peakTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     const requestDemo = () => {
       setMode("demo");
       setMailtoUrl("");
       setSelectedChips([]);
+      stopMeterTimers();
+      setVuLevel(0);
+      setPeakLevel(0);
+      setIsTyping(false);
+      setSignalReady(false);
+      setHasContent(false);
     };
     window.addEventListener("lakea:request-demo", requestDemo);
-    return () => window.removeEventListener("lakea:request-demo", requestDemo);
+    return () => {
+      window.removeEventListener("lakea:request-demo", requestDemo);
+      stopMeterTimers();
+    };
   }, []);
+
+  const readFormSignalState = () => {
+    const form = formRef.current;
+    if (!form) return { anyFilled: false, ready: false, floor: 0 };
+    const fields = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"),
+    );
+    const anyFilled = fields.some((field) => field.value.trim().length > 0);
+    const requiredFields = fields.filter((field) => field.required);
+    const ready =
+      requiredFields.length > 0 &&
+      requiredFields.every((field) => field.value.trim().length > 0);
+    const floor = ready ? 2 : anyFilled ? 1 : 0;
+    return { anyFilled, ready, floor };
+  };
+
+  const triggerSignalMeter = (keyCodeHint = 0) => {
+    const { anyFilled, ready, floor } = readFormSignalState();
+    setHasContent(anyFilled);
+    setSignalReady(ready);
+
+    if (reduce) {
+      setVuLevel(floor);
+      setPeakLevel(floor);
+      setIsTyping(false);
+      return;
+    }
+
+    const now = performance.now();
+    const interval = now - lastKeyTimeRef.current;
+    lastKeyTimeRef.current = now;
+    const cadenceBoost = interval > 0 && interval < 130 ? 2 : interval < 260 ? 1 : 0;
+    const patternOffset = keyCodeHint % 2;
+    const targetLevel = Math.min(VU_SEGMENTS, Math.max(4, 5 + cadenceBoost + patternOffset));
+
+    setIsTyping(true);
+    setVuLevel(targetLevel);
+    setPeakLevel((prev) => Math.max(prev, targetLevel));
+
+    if (decayTimerRef.current !== null) {
+      window.clearInterval(decayTimerRef.current);
+    }
+    decayTimerRef.current = window.setInterval(() => {
+      const latest = readFormSignalState();
+      setVuLevel((current) => {
+        if (current <= latest.floor) {
+          if (decayTimerRef.current !== null) {
+            window.clearInterval(decayTimerRef.current);
+            decayTimerRef.current = null;
+          }
+          setIsTyping(false);
+          return latest.floor;
+        }
+        return current - 1;
+      });
+    }, 85);
+
+    if (peakTimerRef.current !== null) {
+      window.clearTimeout(peakTimerRef.current);
+    }
+    peakTimerRef.current = window.setTimeout(() => {
+      const latest = readFormSignalState();
+      setPeakLevel(latest.floor);
+      peakTimerRef.current = null;
+    }, 380);
+  };
+
+  const handleFormKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    if (
+      event.key === "Tab" ||
+      event.key === "Shift" ||
+      event.key === "Control" ||
+      event.key === "Alt" ||
+      event.key === "Meta"
+    ) {
+      return;
+    }
+    const code = event.key.length > 0 ? event.key.charCodeAt(0) : 0;
+    window.setTimeout(() => triggerSignalMeter(code), 0);
+  };
+
+  const handleFormInput = () => {
+    const { anyFilled, ready, floor } = readFormSignalState();
+    setHasContent(anyFilled);
+    setSignalReady(ready);
+    if (!isTyping) {
+      setVuLevel((current) => Math.max(current, floor));
+      setPeakLevel((current) => Math.max(current, floor));
+    }
+  };
 
   const changeMode = (nextMode: Mode) => {
     setMode(nextMode);
     setMailtoUrl("");
     setSelectedChips([]);
+    stopMeterTimers();
+    setVuLevel(0);
+    setPeakLevel(0);
+    setIsTyping(false);
+    setSignalReady(false);
+    setHasContent(false);
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -222,7 +349,75 @@ export function ContactForm() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-6">
+      <form
+        ref={formRef}
+        onSubmit={onSubmit}
+        onKeyDown={handleFormKeyDown}
+        onInput={handleFormInput}
+        className="space-y-6"
+      >
+        <div
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#161412]/75 px-3.5 py-2.5"
+        >
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`h-2 w-2 rounded-full transition-all duration-150 ${
+                isTyping
+                  ? "bg-[#4FA3B8] shadow-[0_0_8px_rgba(79,163,184,0.95)]"
+                  : signalReady
+                    ? "bg-[#4FA3B8] shadow-[0_0_6px_rgba(79,163,184,0.65)]"
+                    : hasContent
+                      ? "bg-[#2C6B7C]"
+                      : "bg-paper/20"
+              }`}
+            />
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-paper/55">
+              INPUT SIGNAL
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#8ECAD2]/80">
+              {isTyping
+                ? "RECEIVING"
+                : signalReady
+                  ? "READY"
+                  : hasContent
+                    ? "SIGNAL"
+                    : "STANDBY"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="hidden font-mono text-[8.5px] tracking-[0.08em] text-paper/35 sm:inline">
+              -24
+            </span>
+            <div className="flex items-center gap-1" aria-hidden="true">
+              {Array.from({ length: VU_SEGMENTS }, (_, idx) => {
+                const segmentIndex = idx + 1;
+                const isLit = vuLevel >= segmentIndex;
+                const isPeak = peakLevel === segmentIndex && peakLevel > vuLevel;
+                const activeColor =
+                  segmentIndex >= 7
+                    ? "bg-[#F5EFE6] shadow-[0_0_6px_rgba(245,239,230,0.65)]"
+                    : segmentIndex >= 4
+                      ? "bg-[#4FA3B8] shadow-[0_0_6px_rgba(79,163,184,0.65)]"
+                      : "bg-[#2C6B7C]";
+
+                return (
+                  <span
+                    key={segmentIndex}
+                    className={`h-3 w-1.5 rounded-[2px] transition-colors duration-75 ${
+                      isLit || isPeak ? activeColor : "bg-white/10"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <span className="hidden font-mono text-[8.5px] tracking-[0.08em] text-paper/35 sm:inline">
+              0 dB
+            </span>
+          </div>
+        </div>
+
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={mode}

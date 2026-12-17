@@ -15,8 +15,10 @@ import { FaderNav } from "@/components/FaderNav";
 
 const founders = [
   {
+    channel: "CH 01",
     moniker: "∆LE",
     name: "Alessio Cavallaro",
+    role: "Prod · Mix & Master",
     color: "#2C6B7C",
     eyeColor: "#F5EFE6",
     seed: 1,
@@ -24,15 +26,19 @@ const founders = [
     handle: "@prodd.ale",
   },
   {
+    channel: "CH 02",
     moniker: "seppia",
     name: "Giuseppe Fragalà",
+    role: "Cantante & Producer",
     color: "#161412",
     eyeColor: "#F5EFE6",
     seed: 2,
   },
   {
+    channel: "CH 03",
     moniker: "Ledian",
     name: "Daniele Privitera",
+    role: "Cantante & Autore",
     color: "#4FA3B8",
     eyeColor: "#161412",
     seed: 3,
@@ -40,8 +46,10 @@ const founders = [
     handle: "@iosonoledian",
   },
   {
+    channel: "CH 04",
     moniker: "Filo",
     name: "Filippo Caruso",
+    role: "Cantante & Autore",
     color: "#205C70",
     eyeColor: "#F5EFE6",
     seed: 4,
@@ -335,6 +343,16 @@ export default function Home() {
                   key={founder.moniker}
                   className="group flex min-h-56 flex-col rounded-[18px] border border-[#161412]/12 bg-[#EAE0D2]/45 p-6 transition-colors duration-300 hover:border-[#2C6B7C]/40"
                 >
+                  <div className="mb-4 flex items-center justify-between">
+                    <span className="font-mono text-[9px] tracking-[0.14em] text-[#161412]/45">
+                      {founder.channel}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover:scale-125"
+                      style={{ backgroundColor: founder.color }}
+                    />
+                  </div>
                   <div className="mb-6 flex justify-center">
                     <LiveOrb
                       color={founder.color}
@@ -346,10 +364,18 @@ export default function Home() {
                   <h3 className="font-serif text-[24px] leading-tight text-[#161412]">
                     {founder.moniker}
                   </h3>
-                  <p className="mt-2 text-[13px] text-[#161412]/70">
+                  <p className="mt-1.5 text-[13px] text-[#161412]/70">
                     {founder.name}
                   </p>
-                  <div className="mt-auto pt-5 text-[12px] font-medium tracking-[0.02em]">
+                  <div className="mt-3.5 flex items-center justify-between gap-2 rounded-md border border-[#161412]/10 bg-[#F5EFE6]/80 px-2.5 py-1.5 transition-colors duration-300 group-hover:border-[#2C6B7C]/35">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.09em] text-[#161412]/65 transition-colors duration-300 group-hover:text-[#2C6B7C]">
+                      {founder.role}
+                    </span>
+                    <span className="font-mono text-[8px] text-[#161412]/35">
+                      REC
+                    </span>
+                  </div>
+                  <div className="mt-auto pt-4 text-[12px] font-medium tracking-[0.02em]">
                     {founder.instagram ? (
                       <a
                         href={founder.instagram}

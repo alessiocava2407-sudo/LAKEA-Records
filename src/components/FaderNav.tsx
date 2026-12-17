@@ -407,7 +407,7 @@ export function FaderNav() {
                 onPointerEnter={() => setHoveredIndex(index)}
                 onPointerLeave={() => setHoveredIndex(null)}
                 onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => scrollToSection(section.id)}
+                onClick={() => snapToIndex(index)}
                 className="absolute right-0 z-10 -translate-y-1/2"
                 style={{ top: `${top}px` }}
               >
@@ -429,7 +429,7 @@ export function FaderNav() {
                 onPointerEnter={() => setHoveredIndex(index)}
                 onPointerLeave={() => setHoveredIndex(null)}
                 onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => scrollToSection(section.id)}
+                onClick={() => snapToIndex(index)}
                 className={`absolute right-7 z-10 -translate-y-1/2 whitespace-nowrap font-mono text-[9.5px] tabular-nums leading-none transition-colors ${
                   active
                     ? "font-medium text-[#2C6B7C]"

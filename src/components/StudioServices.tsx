@@ -6,6 +6,7 @@ import { useState } from "react";
 const services = [
   {
     num: "01",
+    stage: "MIC IN // PREAMP",
     title: "Registrazione",
     desc: "Voci, strumenti e take dal vivo: scegliamo microfoni e ambiente in funzione della performance, non il contrario.",
     note: "Ripresa e vocal production",
@@ -13,6 +14,7 @@ const services = [
   },
   {
     num: "02",
+    stage: "MIX BUS",
     title: "Mix",
     desc: "Costruiamo profondità e movimento, tenendo insieme ogni elemento senza perdere l’intenzione della traccia.",
     note: "Equilibrio e dinamica",
@@ -20,6 +22,7 @@ const services = [
   },
   {
     num: "03",
+    stage: "MASTER OUT",
     title: "Master",
     desc: "Finitura e controllo: il brano mantiene impatto e dettaglio tra cuffie, streaming e impianti più grandi.",
     note: "Pronto per la release",
@@ -27,6 +30,7 @@ const services = [
   },
   {
     num: "04",
+    stage: "RELEASE // LABEL",
     title: "Sviluppo e uscita",
     desc: "Definiamo identità, materiali e calendario, poi accompagniamo la musica fino alla pubblicazione.",
     note: "Direzione e distribuzione",
@@ -37,9 +41,74 @@ const services = [
 export function StudioServices() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const reduce = useReducedMotion();
+  const activeStageIndex = services.findIndex((s) => s.num === expanded);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="space-y-6">
+      {/* Signal Flow / Patchbay Bar */}
+      <div
+        aria-label="Flusso di lavoro in studio"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#161412]/10 bg-[#EAE0D2]/60 px-4 py-3 sm:px-5"
+      >
+        <div className="flex items-center gap-2">
+          <span
+            className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
+              expanded ? "bg-[#4FA3B8] shadow-[0_0_6px_rgba(79,163,184,0.85)]" : "bg-[#161412]/30"
+            }`}
+          />
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#161412]/55">
+            SIGNAL FLOW
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          {services.map((service, index) => {
+            const isCurrent = expanded === service.num;
+            const isInChain = activeStageIndex >= index;
+
+            return (
+              <div key={service.num} className="flex items-center gap-1.5 sm:gap-2">
+                {index > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className={`hidden h-px w-4 transition-colors duration-300 sm:block lg:w-7 ${
+                      isInChain ? "bg-[#2C6B7C]" : "bg-[#161412]/15"
+                    }`}
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => setExpanded(isCurrent ? null : service.num)}
+                  aria-pressed={isCurrent}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9.5px] tracking-[0.08em] transition-all duration-200 ${
+                    isCurrent
+                      ? "border-[#2C6B7C] bg-[#161412] text-[#F5EFE6]"
+                      : isInChain
+                        ? "border-[#2C6B7C]/40 bg-[#F5EFE6] text-[#2C6B7C]"
+                        : "border-[#161412]/12 bg-[#F5EFE6]/70 text-[#161412]/55 hover:border-[#2C6B7C]/35 hover:text-[#161412]"
+                  }`}
+                >
+                  <span
+                    className={`h-1 w-1 rounded-full ${
+                      isCurrent
+                        ? "bg-[#4FA3B8]"
+                        : isInChain
+                          ? "bg-[#2C6B7C]"
+                          : "bg-[#161412]/25"
+                    }`}
+                  />
+                  <span>{service.num}</span>
+                  <span className="hidden md:inline text-[8.5px] opacity-75">
+                    {service.stage}
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {services.map((service) => {
         const isExpanded = expanded === service.num;
         const panelId = `studio-service-${service.num}`;
@@ -105,6 +174,7 @@ export function StudioServices() {
           </motion.article>
         );
       })}
+      </div>
     </div>
   );
 }

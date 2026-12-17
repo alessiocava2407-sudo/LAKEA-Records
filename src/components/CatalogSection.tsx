@@ -95,6 +95,8 @@ export function CatalogSection() {
   const [activeArtist, setActiveArtist] = useState<number | null>(null);
   const [futureTapeVisible, setFutureTapeVisible] = useState(false);
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
+  const [sheetView, setSheetView] = useState<"credits" | "sheet">("credits");
+  const reduceMotion = useReducedMotion();
   const releaseTimerRef = useRef<number | null>(null);
   const futureTapeTimerRef = useRef<number | null>(null);
   const playerInView = useInView(playerContainerRef, { amount: 0.2 });
@@ -271,44 +273,149 @@ export function CatalogSection() {
             </div>
 
             <div className="relative mt-5 border-b border-[#161412]/15 pb-5">
-              <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#2C6B7C]">
-                Crediti
-              </p>
-              <div className="mt-2 flex flex-wrap gap-x-2 gap-y-0">
-                {activeRelease.artists.map((artist, index) => (
-                  <div key={artist.moniker} className="relative pt-10">
-                    <button
-                      type="button"
-                      aria-label={`${artist.moniker}, ${artist.role}, ${artist.name}`}
-                      aria-expanded={activeArtist === index}
-                      onPointerEnter={(event) => {
-                        if (event.pointerType === "mouse") setActiveArtist(index);
-                      }}
-                      onPointerLeave={(event) => {
-                        if (event.pointerType === "mouse" && activeArtist === index) {
-                          setActiveArtist(null);
-                        }
-                      }}
-                      onFocus={() => setActiveArtist(index)}
-                      onBlur={() => {
-                        if (activeArtist === index) setActiveArtist(null);
-                      }}
-                      onClick={() => setActiveArtist(index)}
-                      className="rounded-full border border-[#161412]/15 bg-[#EAE0D2] px-3 py-1.5 text-[11px] font-medium transition-colors hover:border-[#2C6B7C]/45 hover:text-[#2C6B7C]"
-                    >
-                      {artist.moniker}
-                      <AnimatePresence>
-                        {activeArtist === index && (
-                          <ConsoleTapeTag
-                            artist={artist}
-                            rotation={tapeRotations[index % tapeRotations.length]}
-                          />
-                        )}
-                      </AnimatePresence>
-                    </button>
-                  </div>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#2C6B7C]">
+                  {sheetView === "credits" ? "Crediti" : "Session Sheet"}
+                </p>
+                <div
+                  role="tablist"
+                  aria-label="Vista dettagli disco"
+                  className="inline-flex rounded-full border border-[#161412]/15 bg-[#EAE0D2] p-0.5"
+                >
+                  {(
+                    [
+                      ["credits", "Crediti"],
+                      ["sheet", "Track Sheet"],
+                    ] as const
+                  ).map(([tabKey, tabLabel]) => {
+                    const activeTab = sheetView === tabKey;
+                    return (
+                      <button
+                        key={tabKey}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab}
+                        onClick={() => {
+                          setSheetView(tabKey);
+                          if (tabKey === "sheet") setActiveArtist(null);
+                        }}
+                        className={`rounded-full px-2.5 py-1 font-mono text-[8.5px] uppercase tracking-[0.1em] transition-colors ${
+                          activeTab
+                            ? "bg-[#161412] text-[#F5EFE6]"
+                            : "text-[#161412]/55 hover:text-[#161412]"
+                        }`}
+                      >
+                        {tabLabel}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+
+              <AnimatePresence mode="wait" initial={false}>
+                {sheetView === "credits" ? (
+                  <motion.div
+                    key="credits-view"
+                    initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.18 }}
+                    className="mt-2 flex flex-wrap gap-x-2 gap-y-0"
+                  >
+                    {activeRelease.artists.map((artist, index) => (
+                      <div key={artist.moniker} className="relative pt-10">
+                        <button
+                          type="button"
+                          aria-label={`${artist.moniker}, ${artist.role}, ${artist.name}`}
+                          aria-expanded={activeArtist === index}
+                          onPointerEnter={(event) => {
+                            if (event.pointerType === "mouse") setActiveArtist(index);
+                          }}
+                          onPointerLeave={(event) => {
+                            if (event.pointerType === "mouse" && activeArtist === index) {
+                              setActiveArtist(null);
+                            }
+                          }}
+                          onFocus={() => setActiveArtist(index)}
+                          onBlur={() => {
+                            if (activeArtist === index) setActiveArtist(null);
+                          }}
+                          onClick={() => setActiveArtist(index)}
+                          className="rounded-full border border-[#161412]/15 bg-[#EAE0D2] px-3 py-1.5 text-[11px] font-medium transition-colors hover:border-[#2C6B7C]/45 hover:text-[#2C6B7C]"
+                        >
+                          {artist.moniker}
+                          <AnimatePresence>
+                            {activeArtist === index && (
+                              <ConsoleTapeTag
+                                artist={artist}
+                                rotation={tapeRotations[index % tapeRotations.length]}
+                              />
+                            )}
+                          </AnimatePresence>
+                        </button>
+                      </div>
+                    ))}
+                  </motion.div>
+                ) : (
+                  <motion.dl
+                    key="sheet-view"
+                    initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.18 }}
+                    className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-[#161412]/12 bg-[#EAE0D2]/55 p-3.5 sm:grid-cols-3"
+                  >
+                    <div>
+                      <dt className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#161412]/45">
+                        CAT. NO
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-[11px] font-medium text-[#161412]">
+                        {activeRelease.catalogNumber}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#161412]/45">
+                        RELEASE
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-[11px] font-medium text-[#161412]">
+                        {activeRelease.releaseDate}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#161412]/45">
+                        FORMAT
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-[11px] font-medium text-[#161412]">
+                        24-BIT STEREO
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#161412]/45">
+                        SESSION
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-[11px] font-medium text-[#161412]">
+                        CATANIA, IT
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#161412]/45">
+                        STATO
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-[11px] font-medium text-[#2C6B7C]">
+                        {isReleased ? "OUT NOW" : "PRE-SAVE"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#161412]/45">
+                        LINE-UP
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-[11px] font-medium text-[#161412]">
+                        {String(activeRelease.artists.length).padStart(2, "0")} ARTISTI
+                      </dd>
+                    </div>
+                  </motion.dl>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="mt-5">
