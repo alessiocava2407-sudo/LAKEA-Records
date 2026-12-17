@@ -80,17 +80,13 @@ export function ProductionShowcase({ catalogBadge }: { catalogBadge: ReactNode }
       id="produzioni"
       ref={sectionRef}
       className="relative bg-[#161412] text-paper"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 38% 34% at 4% 12%, rgba(44, 107, 124, 0.32) 0%, rgba(44, 107, 124, 0.18) 38%, rgba(44, 107, 124, 0) 78%), radial-gradient(ellipse 30% 28% at 96% 84%, rgba(79, 163, 184, 0.16) 0%, rgba(79, 163, 184, 0.08) 38%, rgba(79, 163, 184, 0) 78%)",
+      }}
     >
       <div ref={runwayRef} className="relative lg:h-[185vh]">
         <div className="relative lg:sticky lg:top-0 lg:flex lg:h-screen lg:min-h-screen lg:items-center">
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-          aria-hidden="true"
-        >
-          <div className="warm-glow bg-[#2C6B7C]/20 h-[480px] w-[480px] -left-20 -top-20" />
-          <div className="warm-glow bg-[#4FA3B8]/10 bottom-0 right-[5%] h-[380px] w-[380px]" />
-        </div>
-
         <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:pb-3 lg:pr-20 lg:pt-18">
           <div className="mb-8 max-w-3xl sm:mb-10 lg:mb-4">
             <p className="eyebrow mb-4 text-paper/55">Il suono / Produzioni</p>

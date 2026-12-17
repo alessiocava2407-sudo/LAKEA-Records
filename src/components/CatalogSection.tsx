@@ -201,7 +201,7 @@ export function CatalogSection() {
 
             <div className="relative mt-5 border-b border-[#161412]/15 pb-5">
               <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#2C6B7C]">
-                Crediti / Console channels
+                Crediti
               </p>
               <div className="mt-2 flex flex-wrap gap-x-2 gap-y-0">
                 {activeRelease.artists.map((artist, index) => (

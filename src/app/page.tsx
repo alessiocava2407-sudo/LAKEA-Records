@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/Navbar";
+import { Fragment } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { ProductionShowcase } from "@/components/ProductionShowcase";
@@ -78,6 +79,14 @@ export default function Home() {
       <section className="relative overflow-hidden bg-paper">
         <div className="warm-glow bg-[#2C6B7C]/18 w-[520px] h-[520px] -top-20 -left-24" aria-hidden="true" />
         <div className="warm-glow bg-[#8ECAD2]/35 w-[420px] h-[420px] top-40 right-[10%]" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-36 sm:h-44"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(245, 239, 230, 0) 0%, rgba(245, 239, 230, 0.35) 28%, #EAE0D2 100%)",
+          }}
+          aria-hidden="true"
+        />
 
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 lg:pr-20 pt-28 sm:pt-32 pb-10 sm:pb-14 min-h-[100svh] flex flex-col justify-center">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -94,8 +103,8 @@ export default function Home() {
               <MaskedLines
                 className="serif-title leading-[1.08] max-w-[760px] text-[clamp(3.2rem,7.2vw,5.8rem)]"
                 lines={[
-                  <>La musica ha bisogno di</>,
-                  <><em className="italic text-[#2C6B7C]">aria</em> e di mani.</>,
+                  <Fragment key="hero-line-1">La musica ha bisogno di</Fragment>,
+                  <Fragment key="hero-line-2"><em className="italic text-[#2C6B7C]">aria</em> e di mani.</Fragment>,
                 ]}
               />
 
@@ -307,7 +316,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24 lg:pr-20">
           <FadeIn>
             <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#161412]/60">
-              DIREZIONE ARTISTICA &amp; COLLETTIVO
+              DIREZIONE ARTISTICA
             </p>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {founders.map((founder) => (
@@ -340,7 +349,7 @@ export default function Home() {
                         {founder.handle} ↗
                       </a>
                     ) : (
-                      <span className="text-[#161412]/45">LAKEA Collective</span>
+                      <span className="text-[#161412]/45">LAKEA Records</span>
                     )}
                   </div>
                 </article>
