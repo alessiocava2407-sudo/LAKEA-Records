@@ -25,7 +25,7 @@ export function Footer() {
               <LakeaWordmark className="h-auto w-full max-w-[280px] text-[#F5EFE6]" />
             </div>
             <p className="max-w-xs text-[15px] leading-7 text-paper/60">
-              Collettivo creativo ed etichetta indipendente con base a Catania.
+              Etichetta indipendente con base a Catania.
               Produciamo e pubblichiamo musica selezionata, con attenzione al
               suono e all’identità di ogni uscita.
             </p>

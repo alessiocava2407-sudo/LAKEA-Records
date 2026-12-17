@@ -10,7 +10,7 @@ const sections = [
   { id: "catalogo", label: "CATALOGO", db: "-3 dB" },
   { id: "studio", label: "STUDIO", db: "-12 dB" },
   { id: "metodo", label: "METODO", db: "-18 dB" },
-  { id: "collettivo", label: "COLLETTIVO", db: "-24 dB" },
+  { id: "roster", label: "ROSTER", db: "-24 dB" },
   { id: "contatti", label: "CONTATTI", db: "-∞" },
 ] as const;
 

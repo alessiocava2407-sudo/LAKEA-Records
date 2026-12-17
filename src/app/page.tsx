@@ -312,7 +312,7 @@ export default function Home() {
         </FadeIn>
       </MethodScrollSection>
 
-      <section id="collettivo" className="relative overflow-clip bg-[#EAE0D2] text-ink scroll-mt-24">
+      <section id="roster" className="relative overflow-clip bg-[#EAE0D2] text-ink scroll-mt-24">
         <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24 lg:pr-20">
           <FadeIn>
             <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#161412]/60">
