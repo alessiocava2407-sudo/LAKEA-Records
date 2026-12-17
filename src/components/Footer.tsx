@@ -3,6 +3,45 @@
 import { useRef } from "react";
 import { LakeaIsland, LakeaWordmark } from "./Logo";
 
+function InstagramIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function YouTubeIcon() {
+  return (
+    <svg
+      width="20"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="5" width="20" height="14" rx="4" />
+      <path d="M10.5 9.2 15.5 12l-5 2.8z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function Footer() {
   const privacyDialog = useRef<HTMLDialogElement>(null);
 
@@ -37,6 +76,7 @@ export function Footer() {
             </p>
             <ul className="space-y-3 text-[14px] text-paper/72">
               <li><a className="transition-colors hover:text-[#8ECAD2]" href="#produzioni">Produzioni</a></li>
+              <li><a className="transition-colors hover:text-[#8ECAD2]" href="#catalogo">Catalogo</a></li>
               <li><a className="transition-colors hover:text-[#8ECAD2]" href="#studio">Studio</a></li>
               <li><a className="transition-colors hover:text-[#8ECAD2]" href="#metodo">Metodo</a></li>
               <li><a className="transition-colors hover:text-[#8ECAD2]" href="#contatti">Contatti</a></li>
@@ -48,14 +88,24 @@ export function Footer() {
               Contatti
             </p>
             <ul className="space-y-3 text-[14px] text-paper/72">
-              <li>
+              <li className="flex items-center gap-4">
                 <a
-                  className="transition-colors hover:text-[#8ECAD2]"
+                  aria-label="Instagram"
+                  className="inline-flex transition-colors hover:text-[#8ECAD2]"
                   href="https://instagram.com/lakea_records"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  @lakea_records
+                  <InstagramIcon />
+                </a>
+                <a
+                  aria-label="YouTube"
+                  className="inline-flex transition-colors hover:text-[#8ECAD2]"
+                  href="https://youtube.com/@lakearecords?si=tJ9YBfMPMX7OdHh8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <YouTubeIcon />
                 </a>
               </li>
               <li className="text-paper/55">Catania, Sicilia</li>

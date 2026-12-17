@@ -20,7 +20,9 @@ type CatalogRelease = {
   status: ReleaseStatus;
   specs: string;
   smartLink: string;
+  lyricVideoUrl: string;
   coverUrl: string | null;
+  previewUrl: string | null;
   artists: ArtistChannel[];
 };
 
@@ -40,7 +42,9 @@ export const CATALOG_RELEASES: CatalogRelease[] = [
     status: "presave",
     specs: "STEREO MASTER // 24-BIT // CATANIA, IT",
     smartLink: "https://too.fm/oqqeqrd",
+    lyricVideoUrl: "https://youtu.be/xUwvlRsDmgM",
     coverUrl: "/images/chladni_new.webp",
+    previewUrl: "/audio/sabbia_preview.ogg",
     artists: artistChannels,
   },
 ];
@@ -144,9 +148,11 @@ export function CatalogSection() {
 
   if (!activeRelease) return null;
 
-  const hasSmartLink = !activeRelease.smartLink.includes("example.com");
   const isCountdownFinished = remainingMs !== null && remainingMs <= 0;
   const isReleased = activeRelease.status === "released" || isCountdownFinished;
+  const releaseLink = isReleased ? activeRelease.lyricVideoUrl : activeRelease.smartLink;
+  const releaseLinkLabel = isReleased ? "guarda il lyric video" : "pre-save";
+  const hasSmartLink = !releaseLink.includes("example.com");
   const countdown = remainingMs !== null && remainingMs > 0 ? formatCountdown(remainingMs) : null;
 
   const selectRelease = (release: CatalogRelease) => {
@@ -204,6 +210,7 @@ export function CatalogSection() {
           <div ref={playerContainerRef} className="hidden min-w-0 sm:block">
             <PortableCdPlayer
               discTitle={activeRelease.title}
+              audioSrc={activeRelease.previewUrl ?? undefined}
               lidOpen={lidOpen}
               onLidOpenChange={setLidOpen}
               playbackEnabled={isReleased}
@@ -421,12 +428,12 @@ export function CatalogSection() {
             <div className="mt-5">
               {hasSmartLink ? (
                 <a
-                  href={activeRelease.smartLink}
+                  href={releaseLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[5px] bg-[#161412] px-6 py-3 text-[13px] font-semibold text-[#F5EFE6] transition-colors hover:bg-[#2C6B7C]"
                 >
-                  {isReleased ? "ascolta ora" : "pre-save"}
+                  {releaseLinkLabel}
                   <span aria-hidden="true">→</span>
                 </a>
               ) : (
@@ -435,7 +442,7 @@ export function CatalogSection() {
                   disabled
                   className="inline-flex min-h-12 cursor-not-allowed items-center justify-center gap-3 rounded-[5px] bg-[#161412] px-6 py-3 text-[13px] font-semibold text-[#F5EFE6] opacity-70"
                 >
-                  {isReleased ? "ascolta ora" : "pre-save"}
+                  {releaseLinkLabel}
                   <span aria-hidden="true">→</span>
                 </button>
               )}

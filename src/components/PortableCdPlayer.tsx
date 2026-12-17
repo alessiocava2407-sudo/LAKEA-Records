@@ -35,6 +35,8 @@ export interface PortableCdPlayerProps {
   discTitle?: string;
   /** Cover artwork printed across the disc surface. */
   coverUrl?: string;
+  /** Audio source for playback (preview/track). */
+  audioSrc?: string;
   /** Disc spin speed multiplier (visual only). */
   speed?: number;
   /** Rendered width in px (the player scales to fit smaller screens). */
@@ -228,6 +230,7 @@ export function PortableCdPlayer({
   modelName = "LKA-01",
   discTitle = "sabbia",
   coverUrl,
+  audioSrc,
   speed = 1,
   size = 520,
   lidOpen,
@@ -278,6 +281,7 @@ export function PortableCdPlayer({
   const discRef = React.useRef<HTMLDivElement>(null);
   const sledRef = React.useRef<HTMLDivElement>(null);
   const knobRef = React.useRef<HTMLDivElement>(null);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const tickRef = React.useRef<(now: number) => void>(() => {});
   const rafRef = React.useRef<number | null>(null);
   const lastRef = React.useRef<number | null>(null);
@@ -316,6 +320,21 @@ export function PortableCdPlayer({
     if (flashTimer.current) clearTimeout(flashTimer.current);
     flashTimer.current = setTimeout(() => setFlash(null), ms);
   }, []);
+
+  const syncAudio = React.useCallback(async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = clamp(volume / 30, 0, 1);
+    if (mode === "play" && showDisc && playbackEnabled && audioSrc) {
+      try {
+        if (audio.paused) await audio.play();
+      } catch {
+        // ignore play() rejections (autoplay policy / missing codec)
+      }
+    } else {
+      audio.pause();
+    }
+  }, [mode, showDisc, playbackEnabled, audioSrc, volume]);
   const showAvailabilityTape = React.useCallback((autoHide = false) => {
     setAvailabilityTapeVisible(true);
     if (availabilityTapeTimer.current) {
@@ -404,13 +423,26 @@ export function PortableCdPlayer({
   React.useEffect(() => {
     ensureLoop();
     live.current.onPlayingChange?.(mode === "play");
-  }, [mode, ensureLoop]);
+    void syncAudio();
+  }, [mode, ensureLoop, syncAudio]);
+
+  React.useEffect(() => {
+    void syncAudio();
+  }, [syncAudio]);
+
+  React.useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+  }, [audioSrc, showDisc]);
 
   // Initialize the laser sled and release animation resources on unmount.
   React.useEffect(() => {
     placeSled(0, 0);
     return () => {
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
       [flashTimer, pressTimer, availabilityTapeTimer].forEach(
         (timer) => timer.current && clearTimeout(timer.current),
       );
@@ -1722,6 +1754,7 @@ export function PortableCdPlayer({
           </div>
         </div>
       </div>
+      <audio ref={audioRef} src={audioSrc} preload="auto" loop className="hidden" />
       {children}
     </div>
   );
