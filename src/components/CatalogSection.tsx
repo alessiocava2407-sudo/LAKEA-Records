@@ -5,6 +5,42 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PortableCdPlayer } from "@/components/PortableCdPlayer";
 
+function ArrowRight({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`h-3.5 w-3.5 shrink-0 translate-y-[0.5px] ${className}`}
+    >
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+}
+
+function ArrowUpRight({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`h-3.5 w-3.5 shrink-0 translate-y-[0.5px] ${className}`}
+    >
+      <path d="M7 17 17 7" />
+      <path d="M7 7h10v10" />
+    </svg>
+  );
+}
+
 type ArtistChannel = {
   moniker: string;
   role: string;
@@ -21,6 +57,7 @@ type CatalogRelease = {
   specs: string;
   smartLink: string;
   lyricVideoUrl: string;
+  spotifyUrl: string;
   coverUrl: string | null;
   previewUrl: string | null;
   artists: ArtistChannel[];
@@ -39,10 +76,11 @@ export const CATALOG_RELEASES: CatalogRelease[] = [
     catalogNumber: "LKA-001",
     title: "sabbia",
     releaseDate: "18.12.2026",
-    status: "presave",
+    status: "released",
     specs: "STEREO MASTER // 24-BIT // CATANIA, IT",
     smartLink: "https://too.fm/oqqeqrd",
     lyricVideoUrl: "https://youtu.be/xUwvlRsDmgM",
+    spotifyUrl: "https://open.spotify.com/intl-it/track/6JKf7VEcZH6n6kW5BXDDzf?si=cc7dc681ab7941f8",
     coverUrl: "/images/chladni_new.webp",
     previewUrl: "/audio/sabbia_preview.ogg",
     artists: artistChannels,
@@ -150,8 +188,8 @@ export function CatalogSection() {
 
   const isCountdownFinished = remainingMs !== null && remainingMs <= 0;
   const isReleased = activeRelease.status === "released" || isCountdownFinished;
-  const releaseLink = isReleased ? activeRelease.lyricVideoUrl : activeRelease.smartLink;
-  const releaseLinkLabel = isReleased ? "guarda il lyric video" : "pre-save";
+  const releaseLink = isReleased ? activeRelease.spotifyUrl : activeRelease.smartLink;
+  const releaseLinkLabel = isReleased ? "ascolta ora" : "pre-save";
   const hasSmartLink = !releaseLink.includes("example.com");
   const countdown = remainingMs !== null && remainingMs > 0 ? formatCountdown(remainingMs) : null;
 
@@ -425,26 +463,37 @@ export function CatalogSection() {
               </AnimatePresence>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-5 flex flex-wrap items-center gap-5">
               {hasSmartLink ? (
                 <a
                   href={releaseLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[5px] bg-[#161412] px-6 py-3 text-[13px] font-semibold text-[#F5EFE6] transition-colors hover:bg-[#2C6B7C]"
+                  className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#161412] px-6 text-[13px] font-semibold leading-none text-[#F5EFE6] transition-colors duration-200 hover:bg-[#2C6B7C]"
                 >
                   {releaseLinkLabel}
-                  <span aria-hidden="true">→</span>
+                  <ArrowRight />
                 </a>
               ) : (
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-12 cursor-not-allowed items-center justify-center gap-3 rounded-[5px] bg-[#161412] px-6 py-3 text-[13px] font-semibold text-[#F5EFE6] opacity-70"
+                  className="inline-flex h-11 cursor-not-allowed items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#161412] px-6 text-[13px] font-semibold leading-none text-[#F5EFE6] opacity-70 transition-colors duration-200"
                 >
                   {releaseLinkLabel}
-                  <span aria-hidden="true">→</span>
+                  <ArrowRight />
                 </button>
+              )}
+              {isReleased && (
+                <a
+                  href={activeRelease.lyricVideoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#161412] underline decoration-[#161412]/30 underline-offset-4 transition-colors hover:text-[#2C6B7C] hover:decoration-[#2C6B7C]"
+                >
+                  guarda il lyric video
+                  <ArrowUpRight />
+                </a>
               )}
             </div>
 
